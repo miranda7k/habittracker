@@ -32,10 +32,6 @@ const key='morHabit1'
 let state={name:'',start:day(),items:[],wear:null,bg:null,habits:
  ['Beber água','Caminhar 30 min','Ler 10 páginas','Meditar'].map((t,i)=>habit(t,types[i]))}
 function warning(){ $('#warning').textContent='Armazenamento indisponível. Exporte um backup antes de sair.' }
-try {
- const raw=localStorage.getItem(key)
- if(raw) state=validate(JSON.parse(raw))
-} catch {warning()}
 let tab=0, selected=day(), today=day(), timer
 const active=d=>state.habits.filter(h=>h.start<=d && (!h.end || h.end>d))
 const finished=d=>active(d).filter(h=>h.done.includes(d)).length
@@ -204,3 +200,103 @@ function react(action){
 }
 function petMe(){react('wiggle');$('#speech').textContent='Amo esse carinho! ♡'}
 $('#scene').insertAdjacentHTML('afterbegin',meadow)
+
+// O saldo é derivado do histórico para evitar ganhos duplicados.
+const goods=[
+ {name:'Laço',price:5,art:'<path fill="#f36482" d="M87 72Q49 32 55 91L87 78Q123 107 115 55Z"/><circle fill="#ff95a8" cx="86" cy="75" r="10"/>'},
+ {name:'Chapéu',price:15,art:'<path fill="#eca954" d="M97 57Q99 5 150 8Q201 5 203 57"/><path stroke="#9f5c46" stroke-width="13" d="M100 46H200"/><ellipse fill="#ffd986" cx="150" cy="58" rx="78" ry="11"/>'},
+ {name:'Óculos',price:20,art:'<g stroke="#664349" stroke-width="5" fill="none"><circle cx="101" cy="132" r="32"/><circle cx="199" cy="132" r="32"/><path d="M133 130Q150 120 167 130"/></g>'},
+ {name:'Coroa de flores',price:30,art:Array.from({length:9},(_,i)=>flower(62+i*22,52+(i-4)**2*1.7,1.6,i%2?'#ff91af':'white')).join('')},
+ {name:'Cachecol',price:25,art:'<path fill="none" stroke="#d65342" stroke-linecap="round" stroke-width="16" d="M80 185Q150 218 220 185M186 198L201 233"/>'},
+ {name:'Pêssego',price:10,color:'#ffcfbf'},
+ {name:'Lavanda',price:10,color:'#d8caf8'},
+ {name:'Céu azul',price:10,color:'#b0dcff'}
+]
+function balance(){return total()*5-state.items.reduce((s,i)=>s+goods[i].price,0)}
+function store(){
+ return '<h1>Lojinha</h1><p>Ganhe 5 moedas por hábito concluído.</p>'+goods.map(({name,price,color,art},i)=>{
+ const owned=state.items.includes(i), using=[state.wear,state.bg].includes(i)
+ return `${i===5?'<h2>Cores do céu</h2>':''}<article class="row">
+ <i style="background:${color||'#fff4da'}">${art?`<svg viewBox="${['40 25 90 90','60 -50 180 180','60 38 180 180','50 -35 200 200','60 115 180 180'][i]}">${art}</svg>`:''}</i>
+ <b>${name}</b><button class="green" onclick="buy(${i})" ${!owned&&balance()<price?'disabled':''}>${owned?using?'Tirar':'Usar':coin+price}</button>
+ ${owned?`<button onclick="refund(${i})">Devolver</button>`:''}</article>`
+ }).join('')
+}
+function buy(i){
+ const item=goods[i], slot=item.color?'bg':'wear'
+ if(!state.items.includes(i)){
+ if(balance()<item.price||!confirm('Comprar '+item.name+' por '+item.price+' moedas?'))return
+ state.items.push(i)
+ }
+ state[slot]=state[slot]===i?null:i
+ save()
+}
+function refund(i){
+ if(!confirm('Devolver e recuperar '+goods[i].price+' moedas?'))return
+ state.items=state.items.filter(id=>id!==i)
+ for(const slot of ['bg','wear'])if(state[slot]===i)state[slot]=null
+ save()
+}
+function progress(){
+ return `<h1>Progresso</h1><p>${total()} conclusões · ${total()*10} XP</p>
+ <h2>Últimos 7 dias</h2>${Array.from({length:7},(_,i)=>{
+ const d=day(i-6), count=active(d).length,n=finished(d)
+ return `<article class="row">${date(d).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}${bar(n/count*100||0)}${n}/${count}</article>`
+ }).join('')}<p>Seu cervinho evolui com 200, 400 e 600 XP.</p>`
+}
+// Aceita apenas o formato local e datas reais. Validação anterior à troca de dados.
+function validate(s){
+ const valid=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&date(d).getDate()===Number(d.slice(-2))&&Number(d.slice(-2))>0
+ const unique=a=>Array.isArray(a)&&new Set(a).size===a.length
+ if(typeof s.name!=='string'||s.name.length>18||!valid(s.start)||s.start>day()||
+ !unique(s.items)||!s.items.every(i=>Number.isInteger(i)&&goods[i])||
+ !(s.wear===null||s.items.includes(s.wear)&&!goods[s.wear].color)||
+ !(s.bg===null||s.items.includes(s.bg)&&goods[s.bg].color)||
+ !Array.isArray(s.habits)||!s.habits.every(h=>typeof h.title==='string'&&h.title.trim()&&h.title.length<=60&&types.includes(h.type)&&
+ valid(h.start)&&h.start>=s.start&&h.start<=day()&&(h.end===null||valid(h.end)&&h.end>=h.start&&h.end<=day(1))&&
+ unique(h.done)&&h.done.every(d=>valid(d)&&d>=h.start&&d<=day()&&(!h.end||d<h.end)))||
+ s.items.reduce((a,i)=>a+goods[i].price,0)>s.habits.reduce((a,h)=>a+h.done.length*5,0))throw Error('Backup inválido')
+ return s
+}
+function settingsPanel(){
+ dialog('Configurações',`<label>Nome do cervinho<input id="rename" maxlength="18" required value="${escapeText(state.name)}"></label>
+ <button class="green">Salvar nome</button><h2>Backup</h2>
+ <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
+ <button type="button" onclick="downloadBackup()">Exportar JSON</button>
+ <button type="button" onclick="$('#file').click()">Importar JSON</button>
+ <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,()=>{
+ if(!$('#rename').value.trim())return false
+ state.name=$('#rename').value.trim();save()
+ })
+}
+function downloadBackup(){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}))
+ link.download='morHabit-'+day()+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+async function restore(input){
+ if(!input.files.length)return
+ try{
+ const next=validate(JSON.parse(await input.files[0].text()))
+ if(confirm('Substituir todos os dados por este backup?')){
+ state=next;tab=0;selected=day();save();$('dialog').close();toast('Backup restaurado')
+ }
+ }catch{alert('Backup inválido. Verifique o arquivo.')}
+ input.value=''
+}
+try {
+ const raw=localStorage.getItem(key)
+ if(raw) state=validate(JSON.parse(raw))
+ else localStorage.setItem(key,JSON.stringify(state))
+} catch {warning()}
+render()
+let hour=new Date().getHours()
+function refresh(){
+ if(today!==day()){today=selected=day();render()}
+ else if(hour!==new Date().getHours()&&!$('#naming'))profile()
+ hour=new Date().getHours()
+}
+setInterval(refresh,30000)
+window.addEventListener('focus',refresh)
