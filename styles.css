@@ -669,3 +669,16 @@ nav{gap:2px}
 nav button{padding:8px}
 header{padding-top:env(safe-area-inset-top)}
 body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#scene{overflow:hidden}
+#back{position:absolute;inset:0;background:linear-gradient(transparent,#fff9db99),var(--sky);transition:background-color 1.6s}
+[data-time=sunset] #back{background-color:#ffac97}
+[data-time=night] #back{background-color:#425182}
+.lamp{fill:#ffecd1}
+[data-time=night] .lamp{fill:#ffe36a;filter:drop-shadow(0 0 6px gold)}
+[data-time=night] .mid{filter:brightness(.78)}
+.cloud,.wave{animation:drift 9s ease-in-out infinite alternate}
+.wave{animation-duration:3s}
+@keyframes drift{from{transform:translateX(-9px)}to{transform:translateX(13px)}}
+.mid,.front{transition:transform .8s}
+#scene:hover .mid{transform:translateX(3px) scaleX(1.01)}
+#scene:hover .front{transform:translateX(-5px)}

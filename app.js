@@ -294,7 +294,7 @@ function profile() {
   let missed=0
  for(let i=1;day(-i)>last&&missed<10;i++)if(active(day(-i)).length)missed++
  const mood =
-    hour >= 22 || hour < 6
+    hour >= 22 
       ? "Dormindo"
       : fraction === 1
         ? "Radiante"
@@ -319,7 +319,7 @@ function profile() {
   $("#speech").textContent = state.name
     ? words[mood]
     : "Oi! Qual vai ser meu nome?";
-  $("#scene").style.background = goods[state.bg]?.color || "";
+  scene(hour);
   $("#pet").innerHTML = deer(stage, mood);
   $("#profile").innerHTML =
     (state.name
@@ -349,7 +349,6 @@ function petMe() {
   react("wiggle");
   $("#speech").textContent = "Amo esse carinho! ♡";
 }
-$("#scene").insertAdjacentHTML("afterbegin", meadow);
 
 // O saldo é derivado do histórico para evitar ganhos duplicados.
 const goods = [
@@ -480,14 +479,14 @@ function validate(s) {
 function settingsPanel() {
   dialog(
     "Configurações",
-    `<label>Nome do cervinho<input id="rename" maxlength="18" required value="${escapeText(state.name)}"></label>
+    `${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
  <button class="green">Salvar nome</button><h2>Backup</h2>
  <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
  <button type="button" onclick="downloadBackup()">Exportar JSON</button>
  <button type="button" onclick="$('#file').click()">Importar JSON</button>
  <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,
     () => {
-      if (!$("#rename").value.trim()) return false;
+state.place=$("#place").value;
       state.name = $("#rename").value.trim();
       save();
     },
@@ -533,7 +532,7 @@ function refresh() {
   if (today !== day()) {
     today = selected = day();
     render();
-  } else if (hour !== new Date().getHours() && !$("#naming")) profile();
+  } else if (hour !== new Date().getHours()) profile();
   hour = new Date().getHours();
 }
 setInterval(refresh, 30000);

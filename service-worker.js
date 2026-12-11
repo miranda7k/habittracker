@@ -1,7 +1,8 @@
 // Isola o cache de outros projetos publicados no mesmo domínio.
 const prefix = "morHabit-" + self.registration.scope + "-";
-const version = prefix + "3";
+const version = prefix + "4";
 const files = [
+"./js/ambientes.js",
 "./js/agenda.js",
   "./",
   "./index.html",
