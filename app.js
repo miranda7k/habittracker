@@ -88,7 +88,7 @@ function toggle(i){
  if(add){react('jump');toast('+10 XP  •  +5 moedas')}
 }
 function dialog(title,body,submit){
- const modal=$('dialog')
+ const modal=$("dialog")
  $('form').innerHTML=`<div class="row"><h2>${title}</h2><button type="button" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div>${body}`
  $('form').onsubmit=e=>{e.preventDefault();if(submit?.()!==false)modal.close()}
  modal.showModal()
@@ -99,7 +99,7 @@ function editor(i){
  <div class="choices">${types.map((t,j)=>`<label><input type="radio" name="type" aria-label="${['Água','Caminhada','Livro','Meditação','Coração','Energia','Fruta'][j]}" value="${t}" ${(h?.type||types[0])===t?'checked':''}><i class="${t}">${icon(t)}</i></label>`).join('')}</div>
  <button class="green">Salvar hábito</button>
  ${h?'<button type="button" onclick="archive('+i+')">Arquivar</button>':''}`,()=>{
- const title=$('#title').value.trim(),type=$(':checked').value
+ const title=$('#title').value.trim(),type=$("dialog :checked").value
  if(!title)return false
  if(h)Object.assign(h,{title,type})
  else {state.habits.push(habit(title,type));selected=day()}
@@ -172,6 +172,7 @@ function deer(stage,mood){
 }
 // Níveis de 100 XP. Dois dias completos de ausência mudam o humor.
 function profile(){
+ const pendingName=$("#naming input")?.value||""
  const n=finished(day()), fraction=n/(active(day()).length||1)
  const hour=new Date().getHours()
  const last=state.habits.flatMap(h=>h.done).reduce((a,b)=>a>b?a:b,state.start)
@@ -186,6 +187,7 @@ function profile(){
  `<form id="naming" class="row"><input aria-label="Nome do cervinho" placeholder="Nome do cervinho" maxlength="18" required><button class="green">Dar nome</button></form>`)+
  `<div class="row xp"><span>${['Filhotinho','Jovem','Adulto','Mágico'][stage]}</span>${bar(xp%100)}${xp%100}/100 XP</div>
  <div class="stats">${['heart','bolt','apple'].map((t,i)=>`<div class="${t}">${icon(t)}${['Felicidade','Energia','Fome'][i]}${bar(Math.min(100,Math.max(25,[65,72,58][i]-missed*7)+fraction*45))}</div>`).join('')}</div>`
+ if($("#naming input"))$("#naming input").value=pendingName
  if($('#naming'))$('#naming').onsubmit=e=>{
  e.preventDefault()
  const name=$('#naming input').value.trim()
@@ -302,6 +304,12 @@ setInterval(refresh,30000)
 window.addEventListener('focus',refresh)
 
 // No modo arquivo, todo o aplicativo funciona sem registro de worker.
+if (location.protocol !== "file:") {
+ const manifest=document.createElement("link")
+ manifest.rel="manifest"
+ manifest.href="./manifest.json"
+ document.head.append(manifest)
+}
 if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
  navigator.serviceWorker.register('./service-worker.js').catch(()=>toast('Modo offline indisponível'))
 }
