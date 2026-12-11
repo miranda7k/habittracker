@@ -1,0 +1,15 @@
+{
+  "name": "morHabit • Meu jardim",
+  "short_name": "morHabit",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf9f2",
+  "theme_color": "#347657",
+  "icons": [
+    {"src":"./icons/leaf.svg","sizes":"any","type":"image/svg+xml"},
+    {"src":"./icons/192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icons/512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

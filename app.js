@@ -300,3 +300,8 @@ function refresh(){
 }
 setInterval(refresh,30000)
 window.addEventListener('focus',refresh)
+
+// No modo arquivo, todo o aplicativo funciona sem registro de worker.
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+ navigator.serviceWorker.register('./service-worker.js').catch(()=>toast('Modo offline indisponível'))
+}
