@@ -118,3 +118,89 @@ function archive(i){
  save()
  toast(h.end>day()?'Arquivado a partir de amanhã':'Hábito arquivado')
 }
+
+// Jardim desenhado em camadas. As duas metades do rosto compartilham o mesmo traço.
+const mirror=fn=>[false,true].map(right=>`<g transform="${right?'translate(300) scale(-1 1)':'translate(0)'}">${fn(right)}</g>`).join('')
+const flower=(x,y,r,color='white')=>`<g transform="translate(${x} ${y}) scale(${r})" fill="${color}">${[0,72,144,216,288].map(a=>`<circle transform="rotate(${a})" cy="-5" r="4"/>`).join('')}<circle r="3.4" fill="#ffc555"/></g>`
+const meadow=`<svg class="land" viewBox="0 0 500 360" preserveAspectRatio="none">
+<circle cx="421" cy="70" r="34" fill="#fff4ac"/>
+<path id="cloud" fill="white" opacity=".82" d="M0 93Q3 76 23 78C29 44 74 47 80 76Q106 72 110 93Z"/>
+<use href="#cloud" transform="translate(345 53) scale(.68)"/>
+<use href="#cloud" transform="translate(91 94) scale(.48)"/>
+<path fill="#abd9b5" d="M0 150Q89 151 232 267Q422 124 500 152V360H0"/>
+<path fill="#cbe69e" d="M0 211Q84 157 279 242Q404 193 500 224V360H0"/>
+<path fill="#91c892" d="M0 151Q45 135 42 190Q77 169 85 224Q127 215 135 271H0M500 165Q460 134 449 204Q412 182 408 226Q368 219 367 260H500"/>
+<path fill="#dceda9" d="M0 260Q232 196 500 255V360H0"/>
+<path fill="#bedd8e" d="M0 274Q186 325 500 264V360H0"/>
+<path fill="#a1d080" d="M0 295Q64 253 127 360H0M500 279Q397 275 377 360H500"/>
+${[[34,264],[87,300],[65,231],[406,277],[458,255],[434,321],[135,329],[15,338],[359,340],[100,243],[482,310]].map(([x,y],i)=>`<path fill="#72b478" d="M${x} ${y+19}q-18 -4 -16 -13q15 0 16 13q4 -14 16 -13q-1 12 -16 13"/>`+flower(x,y,1+i%3*.23,['white','#ff9899','#ffda67'][i%3])).join('')}
+</svg>`
+const shine='<path fill="#fff9b3" d="M40 107q2 13 12 14q-10 2 -12 15q-2 -13 -12 -15q10 -1 12 -14M75 185l4 8 8 3 -8 3 -4 8 -3 -8 -8 -3 8 -3Z"/>'
+function deer(stage,mood){
+ const closed=mood==='Dormindo',sad=mood==='Tristinho',happy=mood==='Radiante'
+ return `<svg viewBox="0 0 300 270" class="deer s${stage}">
+ <defs>
+ <radialGradient id="fur" cy=".26" r=".8"><stop stop-color="#ffdaaa"/><stop offset=".7" stop-color="#f7b779"/><stop offset="1" stop-color="#de8959"/></radialGradient>
+ <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#341d25"/><stop offset=".65" stop-color="#543235"/><stop offset="1" stop-color="#aa6543"/></linearGradient>
+ <radialGradient id="pink"><stop stop-color="#ff8884"/><stop offset="1" stop-color="#ff9185" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="150" cy="246" rx="101" ry="13" fill="#64934d" opacity=".27"/>
+ <g class="breath">
+ <path fill="url(#fur)" d="M216 211Q264 212 257 173Q221 175 216 211"/><path fill="#fff1d7" d="M233 183Q242 172 257 173L254 190Z"/>
+ ${mirror(()=>`<rect x="84" y="207" width="35" height="42" rx="16" fill="#b76a47"/><rect x="83" y="204" width="37" height="37" rx="15" fill="#ef9e67"/>`)}
+ <ellipse cx="150" cy="186" rx="93" ry="56" fill="url(#fur)"/>
+ <ellipse cx="150" cy="211" rx="54" ry="31" fill="#fff0d1"/>
+ ${mirror(()=>`<g fill="#fff5db"><circle cx="72" cy="186" r="5"/><circle cx="84" cy="197" r="4"/><circle cx="67" cy="201" r="3"/></g>
+ <rect x="111" y="206" width="32" height="45" rx="15" fill="#b96b4b"/><rect x="110" y="194" width="34" height="49" rx="17" fill="url(#fur)"/>
+ <g transform="rotate(${sad?-55:closed?-23:0} 84 88)"><g class="ear">
+ <path fill="url(#fur)" d="M93 88C78 36 12 27 13 48Q15 119 93 100Z"/>
+ <path fill="#f99989" d="M77 87Q64 60 29 54Q35 98 77 87"/></g></g>
+ <g transform="translate(108 64) scale(${[.45,.73,1,1.12][stage]}) translate(-108 -64)">
+ <path stroke="#ab6544" stroke-width="13" fill="none" stroke-linecap="round" d="M108 66Q88 39 95 19M95 43Q77 40 75 29"/>
+ ${stage>=2?'<path fill="#68a458" d="M93 31Q70 27 69 10Q92 11 93 31"/>'+flower(99,32,1.2,'#ffb1bc'):''}</g>`)}
+ <path fill="url(#fur)" d="M150 45C84 45 57 81 52 124C40 180 90 201 150 201S260 180 248 124C243 81 216 45 150 45"/>
+ <path fill="#fff0d4" d="M54 144Q63 113 107 137Q132 147 150 139Q168 147 193 137Q237 113 246 144C248 217 52 217 54 144"/>
+ ${mirror(right=>`<ellipse cx="81" cy="155" rx="27" ry="16" fill="url(#pink)"/>
+ <g fill="#fff6dc"><ellipse cx="122" cy="78" rx="5" ry="7"/><circle cx="108" cy="68" r="4"/><circle cx="134" cy="64" r="4"/></g>
+ <path d="M85 104Q92 ${sad?104:95} 104 ${sad?94:99}" fill="none" stroke="#b46a44" stroke-width="4" stroke-linecap="round"/>
+ <g class="${closed||happy?'':'blink'}">
+ ${closed||happy?'':`<ellipse fill="url(#iris)" cx="101" cy="134" rx="19" ry="22"/><g fill="white"><circle cx="${right?109:94}" cy="124" r="7"/><circle cx="109" cy="140" r="3.5"/></g><path stroke="#ffc995" stroke-width="3" fill="none" d="M92 147Q101 154 111 147"/>`}
+ <path fill="none" stroke="#492728" stroke-width="4" stroke-linecap="round" d="${closed?'M79 133Q99 153 119 133M85 138L78 142M91 141L86 147':happy?'M83 139Q99 114 117 139M87 134Q79 133 77 127':'M83 133C84 106 116 105 120 130M86 122Q77 121 75 112M92 116Q84 112 84 105'}"/></g>
+ ${sad&&!right?'<path fill="#8ddcf4" d="M91 154q-14 21 0 21q14 0 0 -21"/><circle fill="white" cx="89" cy="166" r="2"/>':''}`)}
+ <ellipse cx="150" cy="159" rx="29" ry="22" fill="#fff9e8"/>
+ <path fill="#693837" d="M141 150C141 145 159 145 159 150Q150 164 141 150"/>
+ <path fill="${happy||mood==='Feliz'?'#ff998b':'none'}" stroke="#703d31" stroke-linecap="round" stroke-width="3" d="M140 163Q150 ${sad?155:175} 160 163${happy||mood==='Feliz'?'Q150 188 140 163':''}"/>
+ ${happy||stage===3?mirror(()=>shine):''}
+ ${closed?'<text x="205" y="48" fill="#6379aa" font-size="28" font-weight="bold">zZz</text>':''}
+ ${goods[state.wear]?.art||''}</g></svg>`
+}
+// Níveis de 100 XP. Dois dias completos de ausência mudam o humor.
+function profile(){
+ const n=finished(day()), fraction=n/(active(day()).length||1)
+ const hour=new Date().getHours()
+ const last=state.habits.flatMap(h=>h.done).reduce((a,b)=>a>b?a:b,state.start)
+ const missed=Math.max(0,Math.round((date(day())-date(last))/86400000)-1)
+ const mood=hour>=22||hour<6?'Dormindo':fraction===1?'Radiante':fraction>.5?'Feliz':missed>=2?'Tristinho':'Neutro'
+ const xp=total()*10,stage=Math.min(3,Math.floor(xp/200))
+ const words={Dormindo:'Bons sonhos…',Radiante:'Conseguimos! Que alegria!',Feliz:'Já estamos quase lá!',Tristinho:'Senti sua falta! ♡',Neutro:n?'Um passinho de cada vez!':hour<12?'Bom dia! Vamos juntos?':'Vamos crescer juntos?'}
+ $('#speech').textContent=state.name?words[mood]:'Oi! Qual vai ser meu nome?'
+ $('#scene').style.background=goods[state.bg]?.color||''
+ $('#pet').innerHTML=deer(stage,mood)
+ $('#profile').innerHTML=(state.name?`<div class="row"><h2>${escapeText(state.name)}</h2><b class="badge">Nv. ${1+Math.floor(xp/100)}</b><small>${mood}</small></div>`:
+ `<form id="naming" class="row"><input aria-label="Nome do cervinho" placeholder="Nome do cervinho" maxlength="18" required><button class="green">Dar nome</button></form>`)+
+ `<div class="row xp"><span>${['Filhotinho','Jovem','Adulto','Mágico'][stage]}</span>${bar(xp%100)}${xp%100}/100 XP</div>
+ <div class="stats">${['heart','bolt','apple'].map((t,i)=>`<div class="${t}">${icon(t)}${['Felicidade','Energia','Fome'][i]}${bar(Math.min(100,Math.max(25,[65,72,58][i]-missed*7)+fraction*45))}</div>`).join('')}</div>`
+ if($('#naming'))$('#naming').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('#naming input').value.trim()
+ if(name){state.name=name;save();petMe()}
+ }
+}
+function react(action){
+ const pet=$('#pet')
+ pet.className=''
+ void pet.offsetWidth
+ pet.className=action
+}
+function petMe(){react('wiggle');$('#speech').textContent='Amo esse carinho! ♡'}
+$('#scene').insertAdjacentHTML('afterbegin',meadow)
