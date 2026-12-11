@@ -64,13 +64,14 @@ const active = (d) =>
   state.habits.filter((h) => scheduled(h,d));
 const finished = (d) => active(d).filter((h) => h.done.includes(d)).length;
 const total = () => state.habits.reduce((s, h) => s + h.done.length, 0);
-function save() {if(locked){warning();render();return}
+function persist() {if(locked){warning();return}
   try {
     localStorage.setItem(key, JSON.stringify(state));
   } catch {
     warning();
   }
-  render();
+}
+function save(){persist();render();
 }
 function toast(msg) {
   clearTimeout(timer);
@@ -280,7 +281,7 @@ function deer(stage, mood) {
  <path fill="${happy || mood === "Feliz" ? "#ff998b" : "none"}" stroke="#703d31" stroke-linecap="round" stroke-width="3" d="M140 163Q150 ${sad ? 155 : 175} 160 163${happy || mood === "Feliz" ? "Q150 188 140 163" : ""}"/>
  ${happy || stage === 3 ? mirror(() => shine) : ""}
  ${closed ? '<text x="205" y="48" fill="#6379aa" font-size="28" font-weight="bold">zZz</text>' : ""}
- ${goods[state.wear]?.art || ""}</g></svg>`;
+ ${climateArt()}${goods[state.wear]?.art || ""}</g></svg>`;
 }
 // Níveis de 100 XP. Dois dias completos de ausência mudam o humor.
 function profile() {
@@ -317,7 +318,7 @@ function profile() {
         : "Vamos crescer juntos?",
   };
   $("#speech").textContent = state.name
-    ? words[mood]
+    ? (wet()?"Vamos pular nas poças?":words[mood])
     : "Oi! Qual vai ser meu nome?";
   scene(hour);
   $("#pet").innerHTML = deer(stage, mood);
@@ -480,13 +481,14 @@ function settingsPanel() {
   dialog(
     "Configurações",
     `${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
- <button class="green">Salvar nome</button><h2>Backup</h2>
+ ${weatherSettings()}<button class="green">Salvar ajustes</button><h2>Backup</h2>
  <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
  <button type="button" onclick="downloadBackup()">Exportar JSON</button>
  <button type="button" onclick="$('#file').click()">Importar JSON</button>
  <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,
     () => {
 state.place=$("#place").value;
+applyWeather()
       state.name = $("#rename").value.trim();
       save();
     },
@@ -568,3 +570,6 @@ function watchUpdate(reg){
  watch()
  reg.onupdatefound=watch
 }
+updateWeather()
+setInterval(updateWeather,300000)
+window.addEventListener('online',updateWeather)

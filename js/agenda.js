@@ -6,6 +6,7 @@ function scheduled(h,d){
  return h.start<=d&&(!h.end||h.end>d)&&plan(h,d).days.includes(date(d).getDay())
 }
 function migrate(s){
+initWeather(s)
 if(!places.concat("Automático").includes(s.place))s.place="Praia"
  if(s.schemaVersion===undefined){
  s.schemaVersion=2
