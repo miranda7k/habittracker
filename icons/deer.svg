@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<rect width="300" height="300" fill="#ceefdc"/>
+<g id="face">
+<defs><radialGradient id="fur" cy="25%" r="80%"><stop stop-color="#ffdaaa"/><stop offset="1" stop-color="#ee995e"/></radialGradient></defs>
+<g id="ear"><path d="M88 122Q14 137 12 57Q82 52 88 122" fill="#fab77b"/><path d="M74 108Q35 109 26 70Q62 73 74 108" fill="#ff9b99"/><path d="M110 86Q90 62 98 38M99 64L81 52" fill="none" stroke="#99593f" stroke-width="14" stroke-linecap="round"/></g>
+<use href="#ear" transform="translate(300) scale(-1 1)"/>
+<rect x="33" y="67" width="234" height="200" rx="100" fill="url(#fur)"/>
+<ellipse cx="150" cy="208" rx="104" ry="59" fill="#fff1d9"/>
+<g id="eye"><ellipse cx="76" cy="207" rx="21" ry="11" fill="#ffa8a0"/><ellipse cx="98" cy="177" rx="25" ry="29" fill="#4c2c30"/><path d="M80 160Q69 158 66 146M88 153L81 138" fill="none" stroke="#4c2c30" stroke-width="7" stroke-linecap="round"/><g fill="white"><circle cx="90" cy="166" r="10"/><circle cx="110" cy="184" r="5"/><circle cx="121" cy="109" r="7"/><circle cx="140" cy="93" r="5"/></g></g>
+<use href="#eye" transform="translate(300) scale(-1 1)"/>
+<path d="M138 197C134 186 166 186 162 197Q150 216 138 197" fill="#703b32"/>
+<path d="M137 216Q150 232 163 216" fill="none" stroke="#703b32" stroke-width="5" stroke-linecap="round"/></g></svg>

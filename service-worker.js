@@ -1,13 +1,14 @@
 // Isola o cache de outros projetos publicados no mesmo domínio.
 const prefix = "morHabit-" + self.registration.scope + "-";
-const version = prefix + "1";
+const version = prefix + "2";
 const files = [
   "./",
   "./index.html",
   "./app.js",
   "./styles.css",
   "./manifest.json",
-  "./icons/leaf.svg",
+  "./icons/deer.svg",
+"./icons/apple-touch-icon.png","./icons/maskable.png",
   "./icons/192.png",
   "./icons/512.png",
 ];
@@ -34,14 +35,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || !urls.includes(request.url)) return;
   event.respondWith(
     (async () => {
-      const cache = await caches.open(version);
-      try {
-        const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
-        return response;
-      } catch {
-        return cache.match(request);
-      }
+      const cache = await caches.open(version); return await cache.match(request) || fetch(request);
     })(),
   );
 });
+self.addEventListener('message', e=>{if(e.data==='update')self.skipWaiting()})

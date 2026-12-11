@@ -540,5 +540,23 @@ if (location.protocol !== "file:") {
 if (location.protocol !== "file:" && "serviceWorker" in navigator) {
   navigator.serviceWorker
     .register("./service-worker.js")
+.then(watchUpdate)
     .catch(() => toast("Modo offline indisponível"));
+}
+function watchUpdate(reg){
+ if(!navigator.serviceWorker.controller)return
+ navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload())
+ const offer=()=>{
+ if(!reg.waiting||$('#update'))return
+ const button=document.createElement('button')
+ button.id='update'
+ button.className='green'
+ button.textContent='Tem novidade! Toque para atualizar'
+ button.onclick=()=>reg.waiting?.postMessage('update')
+ document.body.append(button)
+ }
+ offer()
+ const watch=()=>reg.installing?.addEventListener('statechange',offer)
+ watch()
+ reg.onupdatefound=watch
 }
