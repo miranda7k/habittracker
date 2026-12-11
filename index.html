@@ -1,26 +1,41 @@
 <!doctype html>
 <html lang="pt-BR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#347657">
-<title>morHabit • Meu jardim</title>
-<link rel="icon" href="./icons/leaf.svg">
-<link rel="stylesheet" href="./styles.css">
-<body>
-<header><div class="row wrap">
-<strong><img src="./icons/leaf.svg" alt="">morHabit</strong>
-<nav></nav>
-<button id="money" onclick="page(2)"></button>
-<button id="settings" aria-label="Configurações" onclick="settingsPanel()"></button>
-</div></header>
-<main class="wrap">
-<section id="garden"><div id="scene">
-<div id="speech"></div>
-<button id="pet" aria-label="Fazer carinho" onclick="petMe()"></button>
-</div><div id="profile"></div></section>
-<section id="panel"></section>
-</main>
-<dialog><form></form></dialog>
-<div id="toast" role="status"></div><div id="warning" role="alert"></div>
-<script src="./app.js"></script>
-</body></html>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#347657" />
+  <title>morHabit • Meu jardim</title>
+  <link rel="icon" href="./icons/leaf.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <body>
+    <header>
+      <div class="row wrap">
+        <strong><img src="./icons/leaf.svg" alt="" />morHabit</strong>
+        <nav></nav>
+        <button id="money" onclick="page(2)"></button>
+        <button
+          id="settings"
+          aria-label="Configurações"
+          onclick="settingsPanel()"
+        ></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="garden">
+        <div id="scene">
+          <div id="speech"></div>
+          <button
+            id="pet"
+            aria-label="Fazer carinho"
+            onclick="petMe()"
+          ></button>
+        </div>
+        <div id="profile"></div>
+      </section>
+      <section id="panel"></section>
+    </main>
+    <dialog><form></form></dialog>
+    <div id="toast" role="status"></div>
+    <div id="warning" role="alert"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

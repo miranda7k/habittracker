@@ -1,28 +1,47 @@
 // Isola o cache de outros projetos publicados no mesmo domínio.
-const prefix = 'morHabit-' + self.registration.scope + '-'
-const version = prefix + '1'
-const files = ['./', './index.html', './app.js', './styles.css', './manifest.json',
-  './icons/leaf.svg', './icons/192.png', './icons/512.png']
-const urls = files.map(file => new URL(file, self.registration.scope).href)
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(version).then(cache => cache.addAll(files)))
-})
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith(prefix) && key !== version)
-    .map(key => caches.delete(key)))).then(() => self.clients.claim()))
-})
-self.addEventListener('fetch', event => {
-  const request = event.request
-  if (request.method !== 'GET' || !urls.includes(request.url)) return
-  event.respondWith((async () => {
-    const cache = await caches.open(version)
-    try {
-      const response = await fetch(request)
-      if (response.ok) await cache.put(request, response.clone())
-      return response
-    } catch {
-      return cache.match(request)
-    }
-  })())
-})
+const prefix = "morHabit-" + self.registration.scope + "-";
+const version = prefix + "1";
+const files = [
+  "./",
+  "./index.html",
+  "./app.js",
+  "./styles.css",
+  "./manifest.json",
+  "./icons/leaf.svg",
+  "./icons/192.png",
+  "./icons/512.png",
+];
+const urls = files.map((file) => new URL(file, self.registration.scope).href);
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(version).then((cache) => cache.addAll(files)));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(prefix) && key !== version)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET" || !urls.includes(request.url)) return;
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(version);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return cache.match(request);
+      }
+    })(),
+  );
+});
