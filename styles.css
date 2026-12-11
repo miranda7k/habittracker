@@ -651,3 +651,21 @@ dialog .row button {
   }
 }
 #update{position:fixed;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);z-index:10;width:max-content}strong img{border-radius:35%;width:44px}
+button,select,input{min-height:44px}
+button{min-width:44px}
+dialog{padding:14px}
+select{font:inherit;width:100%;background:white;color:inherit;border:1px solid var(--edge);border-radius:12px;margin:6px 0 14px}
+.pick,.choices,.shortcuts{display:flex;justify-content:space-between;gap:0;flex-wrap:wrap}
+.pick button{border-radius:50%;background:#f4f5ef}
+.pick [aria-pressed=true]{background:var(--green);color:white}
+.shortcuts button{padding:4px;font-size:12px}
+.grid,.heat{display:grid;grid-template-columns:2fr repeat(7, .46fr);align-items:center;text-align:center;gap:3px;color:var(--green)}
+.grid button,h3,button{overflow-wrap:anywhere}
+.grid button{text-align:left;background:white}
+.heat{grid-template-columns:repeat(7,1fr)}
+.heat span{border-radius:10px;padding:10px 0}
+#panel h2,#panel h1{margin-bottom:14px}
+nav{gap:2px}
+nav button{padding:8px}
+header{padding-top:env(safe-area-inset-top)}
+body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}

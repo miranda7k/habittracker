@@ -12,7 +12,7 @@ const date = (key) => new Date(key + "T12:00:00");
 const escapeText = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const paths = {
-  Hoje: "M3 11L12 3L21 11V21H15V14H9V21H3Z",
+  Hábitos:"M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",Hoje: "M3 11L12 3L21 11V21H15V14H9V21H3Z",
   Progresso: "M5 20V12M12 20V4M19 20V8",
   Lojinha:
     "M4 10V21H20V10M2 10L5 3H19L22 10Q20 15 16 11Q12 15 8 11Q4 15 2 10M9 5V2M15 5V2",
@@ -39,7 +39,7 @@ const habit = (title, type) => ({
   type,
   start: day(),
   end: null,
-  done: [],
+  done: [],plans:[{from:day(),days:every,r:-1}],
 });
 const key = "morHabit1";
 let state = {
@@ -61,10 +61,10 @@ let tab = 0,
   today = day(),
   timer;
 const active = (d) =>
-  state.habits.filter((h) => h.start <= d && (!h.end || h.end > d));
+  state.habits.filter((h) => scheduled(h,d));
 const finished = (d) => active(d).filter((h) => h.done.includes(d)).length;
 const total = () => state.habits.reduce((s, h) => s + h.done.length, 0);
-function save() {
+function save() {if(locked){warning();render();return}
   try {
     localStorage.setItem(key, JSON.stringify(state));
   } catch {
@@ -83,7 +83,7 @@ function page(i) {
   render();
 }
 function render() {
-  $("nav").innerHTML = ["Hoje", "Progresso", "Lojinha"]
+  $("nav").innerHTML = ["Hoje","Progresso","Lojinha","Hábitos"]
     .map(
       (t, i) =>
         `<button class="${tab === i ? "on" : ""}" onclick="page(${i})">${icon(t)}${t}</button>`,
@@ -92,14 +92,17 @@ function render() {
   $("#settings").innerHTML = icon("gear");
   $("#money").innerHTML = coin + balance();
   profile();
-  $("#panel").innerHTML = [daily, progress, store][tab]();
+  $("#panel").innerHTML = [daily, progress, store,agenda][tab]();
 }
 function streak(h) {
-  let i = h.done.includes(day()) ? 0 : 1,
-    n = 0;
-  while (h.done.includes(day(-i++))) n++;
-  return n;
+let n=0
+for(let i=h.done.includes(day())?0:1;day(-i)>=h.start;i++){
+ const d=day(-i)
+ if(!scheduled(h,d))continue
+ if(!h.done.includes(d))break
+ n++
 }
+return n}
 function daily() {
   const list = active(selected),
     n = finished(selected),
@@ -117,16 +120,14 @@ function daily() {
  <div class="row"><b>${n} de ${list.length} concluídos</b><b class="percent">${list.length ? Math.round((100 * n) / list.length) : 0}%</b></div>
  ${bar((n / list.length) * 100 || 0)}
  ${
-   list
-     .map((h) => {
+   grouped(list,(h) => {
        const i = state.habits.indexOf(h),
          done = h.done.includes(selected);
        return `<article class="row ${done ? "done" : ""}">
  <button class="row title" onclick="editor(${i})"><i class="${h.type}">${icon(h.type)}</i>
- <span>${escapeText(h.title)}<small>Todos os dias ${streak(h) ? " · " + streak(h) + " 🔥" : ""}</small></span></button>
+ <span>${escapeText(h.title)}<small>${plan(h,selected).days===every?"Todos os dias":[...plan(h,selected).days].map(i=>weekdays[i]).join(", ")} ${streak(h) ? " · " + streak(h) + " 🔥" : ""}</small></span></button>
  <button aria-label="Concluir ${escapeText(h.title)}" aria-pressed="${done}" class="tick" onclick="toggle(${i})">${icon("check")}</button></article>`;
-     })
-     .join("") || "<p>Nenhum hábito neste dia.</p>"
+     }) || "<p>Nenhum hábito neste dia.</p>"
  }`;
 }
 function bar(value) {
@@ -142,14 +143,18 @@ function toggle(i) {
   save();
   if (add) {
     react("jump");
-    toast("+10 XP  •  +5 moedas");
+    const r=plan(h,selected).r
+if(r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selected))){
+ $("#speech").textContent="Rotina completa! ♡";react("wiggle")
+}
+toast("+10 XP  •  +5 moedas");
   }
 }
 function dialog(title, body, submit) {
   const modal = $("dialog");
-  $("form").innerHTML =
+  $("dialog form").innerHTML =
     `<div class="row"><h2>${title}</h2><button type="button" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div>${body}`;
-  $("form").onsubmit = (e) => {
+  $("dialog form").onsubmit = (e) => {
     e.preventDefault();
     if (submit?.() !== false) modal.close();
   };
@@ -161,17 +166,22 @@ function editor(i) {
     h ? "Editar hábito" : "Novo hábito",
     `<label>Nome do hábito<input id="title" required maxlength="60" value="${escapeText(h?.title || "")}" autofocus></label>
  <div class="choices">${types.map((t, j) => `<label><input type="radio" name="type" aria-label="${["Água", "Caminhada", "Livro", "Meditação", "Coração", "Energia", "Fruta"][j]}" value="${t}" ${(h?.type || types[0]) === t ? "checked" : ""}><i class="${t}">${icon(t)}</i></label>`).join("")}</div>
- <button class="green">Salvar hábito</button>
+ ${picker(h?.plans.at(-1).days)}
+<label>Rotina<select id="group"><option value="-1">Avulso</option>${state.routines.map((r,j)=>`<option value="${j}" ${h?.plans.at(-1).r===j?'selected':''}>${escapeText(r.name)}</option>`).join('')}</select></label>
+<button class="green">Salvar hábito</button>
  ${h ? '<button type="button" onclick="archive(' + i + ')">Arquivar</button>' : ""}`,
     () => {
       const title = $("#title").value.trim(),
         type = $("dialog :checked").value;
       if (!title) return false;
-      if (h) Object.assign(h, { title, type });
-      else {
-        state.habits.push(habit(title, type));
-        selected = day();
-      }
+      const days=readDays()
+if(!days)return false
+const item=h||habit(title,type)
+Object.assign(item,{title,type})
+const from=item.done.includes(day())&&!days.includes(date(day()).getDay())?day(1):day()
+item.plans=item.plans.filter(p=>p.from<from)
+item.plans.push({from,days,r:Number($('#group').value)})
+if(!h){state.habits.push(item);selected=day()}
       save();
     },
   );
@@ -281,11 +291,9 @@ function profile() {
   const last = state.habits
     .flatMap((h) => h.done)
     .reduce((a, b) => (a > b ? a : b), state.start);
-  const missed = Math.max(
-    0,
-    Math.round((date(day()) - date(last)) / 86400000) - 1,
-  );
-  const mood =
+  let missed=0
+ for(let i=1;day(-i)>last&&missed<10;i++)if(active(day(-i)).length)missed++
+ const mood =
     hour >= 22 || hour < 6
       ? "Dormindo"
       : fraction === 1
@@ -421,7 +429,7 @@ function refund(i) {
 }
 function progress() {
   return `<h1>Progresso</h1><p>${total()} conclusões · ${total() * 10} XP</p>
- <h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
+ ${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
    const d = day(i - 6),
      count = active(d).length,
      n = finished(d);
@@ -467,7 +475,7 @@ function validate(s) {
       s.habits.reduce((a, h) => a + h.done.length * 5, 0)
   )
     throw Error("Backup inválido");
-  return s;
+  return migrate(s);
 }
 function settingsPanel() {
   dialog(
@@ -499,7 +507,7 @@ async function restore(input) {
   try {
     const next = validate(JSON.parse(await input.files[0].text()));
     if (confirm("Substituir todos os dados por este backup?")) {
-      state = next;
+      state = next;locked=false;$("#warning").textContent="";
       tab = 0;
       selected = day();
       save();
@@ -511,13 +519,14 @@ async function restore(input) {
   }
   input.value = "";
 }
+let locked=false
 try {
-  const raw = localStorage.getItem(key);
-  if (raw) state = validate(JSON.parse(raw));
-  else localStorage.setItem(key, JSON.stringify(state));
-} catch {
-  warning();
-}
+ const raw=localStorage.getItem(key)
+ const input=raw?JSON.parse(raw):state
+ if(raw&&!input.schemaVersion)localStorage.setItem(key+'.original',raw)
+ state=validate(input)
+ localStorage.setItem(key,JSON.stringify(state))
+} catch {locked=true;warning()}
 render();
 let hour = new Date().getHours();
 function refresh() {
