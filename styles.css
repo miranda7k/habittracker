@@ -700,3 +700,25 @@ dialog input[type=checkbox]{width:24px;margin:0;vertical-align:middle;accent-col
 #speech{top:auto;bottom:3%;text-align:center;white-space:normal;max-width:68%;width:max-content;overflow-wrap:anywhere;padding:9px 13px}
 #speech:after{bottom:99%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-bottom:14px solid white}
 #pet{bottom:12%}
+#pet{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#pet svg{pointer-events:none}
+.love{position:absolute;color:#ff528a;top:45%;font-size:27px;animation:float 1.1s both}
+.relax,.yawn,.paw,.sniff{display:none}
+:is([data-cuddle],[data-idle=nap],[data-idle=yawn]) .eyes{display:none}
+:is([data-cuddle],[data-idle=nap],[data-idle=yawn]) .relax,[data-idle=sniff] .sniff,[data-idle=scratch] .paw,[data-idle=yawn] .yawn{display:block}
+.head,.tail,.paw{transform-box:fill-box;transform-origin:center bottom;transition:transform .22s}
+[data-cuddle] .head{transform:rotate(var(--lean))}
+[data-cuddle] .ear,[data-idle=nap] .ear{animation:none;transform:rotate(-20deg)}
+[data-cuddle] .breath{animation:purr .13s infinite alternate}
+[data-cuddle] #pink stop:first-child{stop-color:#ff3c71}
+.tail{animation:wag 3s infinite}
+[data-idle=nap] .breath,[data-idle=stretch] .breath{animation:stretch 3s infinite}
+[data-idle=nap] .head{transform:translateY(10px) rotate(9deg)}
+[data-idle=look] .head{animation:wiggle 2s}
+[data-idle=sniff] .head{transform:rotate(-7deg) translateY(8px)}
+[data-idle=scratch] .paw{animation:scratch .4s infinite alternate}
+@keyframes scratch{from{transform:translate(-25px,-80px)}to{transform:translate(-28px,-98px)}}
+@keyframes purr{to{transform:translateY(1.4px)}}
+@keyframes wag{25%,48%{transform:rotate(15deg)}37%{transform:rotate(-10deg)}}
+@keyframes stretch{50%{transform:scale(.94,1.07)}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}#scene:hover :is(.mid,.front){transform:none}}

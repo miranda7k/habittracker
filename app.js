@@ -79,6 +79,7 @@ function toast(msg) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 2600);
 }
 function page(i) {
+if(!reduced())$("#panel").animate([{opacity:.5,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:220})
   preview=null;tab = i;
   selected = day();
   render();
@@ -137,7 +138,7 @@ function bar(value) {
 function toggle(i) {
   const h = state.habits[i],
     add = !h.done.includes(selected);
-let reward=0
+const before=total()*10;let reward=0
 if(add){
  h.done.push(selected)
  const r=plan(h,selected).r
@@ -157,7 +158,7 @@ if(r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selec
  say("rotina");react("wiggle")
 }
 else say(finished(selected)===active(selected).length?"zerou":streak(h)>=7?"longa":"feito")
-toast("+10 XP  •  +"+reward+" moedas");
+toast("+10 XP  •  +"+reward+" moedas");levelUp(before,total()*10);
   }
 }
 function dialog(title, body, submit) {
@@ -260,7 +261,7 @@ function deer(stage, mood) {
  </defs>
  <ellipse cx="150" cy="246" rx="101" ry="13" fill="#64934d" opacity=".27"/>
  <g class="breath">
- <path fill="url(#fur)" d="M216 211Q264 212 257 173Q221 175 216 211"/><path fill="#fff1d7" d="M233 183Q242 172 257 173L254 190Z"/>
+ <g class="tail"><path fill="url(#fur)" d="M216 211Q264 212 257 173Q221 175 216 211"/><path fill="#fff1d7" d="M233 183Q242 172 257 173L254 190Z"/></g>
  ${mirror(() => `<rect x="84" y="207" width="35" height="42" rx="16" fill="#b76a47"/><rect x="83" y="204" width="37" height="37" rx="15" fill="#ef9e67"/>`)}
  <ellipse cx="150" cy="186" rx="93" ry="56" fill="url(#fur)"/>
  <ellipse cx="150" cy="211" rx="54" ry="31" fill="#fff0d1"/>
@@ -274,13 +275,13 @@ function deer(stage, mood) {
  <path stroke="#ab6544" stroke-width="13" fill="none" stroke-linecap="round" d="M108 66Q88 39 95 19M95 43Q77 40 75 29"/>
  ${stage >= 2 ? '<path fill="#68a458" d="M93 31Q70 27 69 10Q92 11 93 31"/>' + flower(99, 32, 1.2, "#ffb1bc") : ""}</g>`,
  )}
- <path fill="url(#fur)" d="M150 45C84 45 57 81 52 124C40 180 90 201 150 201S260 180 248 124C243 81 216 45 150 45"/>
+ <g class="head"><path fill="url(#fur)" d="M150 45C84 45 57 81 52 124C40 180 90 201 150 201S260 180 248 124C243 81 216 45 150 45"/>
  <path fill="#fff0d4" d="M54 144Q63 113 107 137Q132 147 150 139Q168 147 193 137Q237 113 246 144C248 217 52 217 54 144"/>
  ${mirror(
    (right) => `<ellipse cx="81" cy="155" rx="27" ry="16" fill="url(#pink)"/>
  <g fill="#fff6dc"><ellipse cx="122" cy="78" rx="5" ry="7"/><circle cx="108" cy="68" r="4"/><circle cx="134" cy="64" r="4"/></g>
  <path d="M85 104Q92 ${sad ? 104 : 95} 104 ${sad ? 94 : 99}" fill="none" stroke="#b46a44" stroke-width="4" stroke-linecap="round"/>
- <g class="${closed || happy ? "" : "blink"}">
+ <path class="relax" d="M79 133Q99 153 119 133M85 138L78 142" stroke="#492728" stroke-width="4" fill="none"/><g class="eyes ${closed || happy ? "" : "blink"}">
  ${closed || happy ? "" : `<ellipse fill="url(#iris)" cx="101" cy="134" rx="19" ry="22"/><g fill="white"><circle cx="${right ? 109 : 94}" cy="124" r="7"/><circle cx="109" cy="140" r="3.5"/></g><path stroke="#ffc995" stroke-width="3" fill="none" d="M92 147Q101 154 111 147"/>`}
  <path fill="none" stroke="#492728" stroke-width="4" stroke-linecap="round" d="${closed ? "M79 133Q99 153 119 133M85 138L78 142M91 141L86 147" : happy ? "M83 139Q99 114 117 139M87 134Q79 133 77 127" : "M83 133C84 106 116 105 120 130M86 122Q77 121 75 112M92 116Q84 112 84 105"}"/></g>
  ${sad && !right ? '<path fill="#8ddcf4" d="M91 154q-14 21 0 21q14 0 0 -21"/><circle fill="white" cx="89" cy="166" r="2"/>' : ""}`,
@@ -290,7 +291,10 @@ function deer(stage, mood) {
  <path fill="${happy || mood === "Feliz" ? "#ff998b" : "none"}" stroke="#703d31" stroke-linecap="round" stroke-width="3" d="M140 163Q150 ${sad ? 155 : 175} 160 163${happy || mood === "Feliz" ? "Q150 188 140 163" : ""}"/>
  ${happy || stage === 3 ? mirror(() => shine) : ""}
  ${closed ? '<text x="205" y="48" fill="#6379aa" font-size="28" font-weight="bold">zZz</text>' : ""}
- ${climateArt()}${outfit()}</g></svg>`;
+ <ellipse class="yawn" cx="150" cy="170" rx="10" ry="12" fill="#814544"/></g>
+<g class="sniff">${flower(134,182,1.7,"#ff8fab")}</g>
+<ellipse class="paw" fill="url(#fur)" cx="84" cy="176" rx="16" ry="24"/>
+${climateArt()}${outfit()}</g></svg>`;
 }
 // Níveis de 100 XP. Dois dias completos de ausência mudam o humor.
 function profile() {
@@ -322,7 +326,7 @@ chat(mood,stage,hour);scene(hour);
       ? `<div class="row"><h2>${escapeText(state.name)}</h2><b class="badge">Nv. ${1 + Math.floor(xp / 100)}</b><small>${mood}</small></div>`
       : `<form id="naming" class="row"><input aria-label="Nome do cervinho" placeholder="Nome do cervinho" maxlength="18" required><button class="green">Dar nome</button></form>`) +
     `<div class="row xp"><span>${["Filhotinho", "Jovem", "Adulto", "Mágico"][stage]}</span>${bar(xp % 100)}${xp % 100}/100 XP</div>
- <div class="stats">${["heart", "bolt", "apple"].map((t, i) => `<div class="${t}">${icon(t)}${["Felicidade", "Energia", "Fome"][i]}${bar(Math.min(100, Math.max(25, [65, 72, 58][i] - missed * 7) + fraction * 45))}</div>`).join("")}</div>`;
+ <div class="stats">${["heart", "bolt", "apple"].map((t, i) => `<div class="${t}">${icon(t)}${["Felicidade", "Energia", "Fome"][i]}${bar(Math.min(100, Math.max(25, [65, 72, 58][i] - missed * 7) + fraction * 45+(i===0?boost():0)))}</div>`).join("")}</div>`;
   if ($("#naming input")) $("#naming input").value = pendingName;
   if ($("#naming"))
     $("#naming").onsubmit = (e) => {
@@ -338,7 +342,7 @@ chat(mood,stage,hour);scene(hour);
 function react(action) {
   const pet = $("#pet");
   pet.className = "";
-  void pet.offsetWidth;
+  pet.getAnimations().forEach(a=>a.cancel());
   pet.className = action;
 }
 function petMe() {
@@ -436,7 +440,8 @@ function validate(s) {
 function settingsPanel() {
   dialog(
     "Configurações",
-    `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user||'')}"></label><label><input type="checkbox" id="mute" ${state.mute?'checked':''}> Silenciar falas</label>${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
+    `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user||'')}"></label><label><input type="checkbox" id="mute" ${state.mute?'checked':''}> Silenciar falas</label><label><input type="checkbox" id="sound" ${state.sound?'checked':''}> Sons</label>
+<label><input type="checkbox" id="haptic" ${state.haptic?'checked':''}> Vibração</label>${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
  ${weatherSettings()}<button class="green">Salvar ajustes</button><h2>Backup</h2>
  <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
  <button type="button" onclick="downloadBackup()">Exportar JSON</button>
@@ -444,7 +449,7 @@ function settingsPanel() {
  <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,
     () => {
 state.place=$("#place").value;
-state.user=$("#user").value.trim();state.mute=$("#mute").checked;lastTalk=0;applyWeather()
+state.user=$("#user").value.trim();state.mute=$("#mute").checked;lastTalk=0;state.sound=$("#sound").checked;state.haptic=$("#haptic").checked;soundReady();applyWeather()
       state.name = $("#rename").value.trim();
       save();
     },
@@ -484,7 +489,7 @@ try {
  state=validate(input)
  localStorage.setItem(key,JSON.stringify(state))
 } catch {locked=true;warning()}
-render();
+installTouch();render();
 let hour = new Date().getHours();
 function refresh() {
   if (today !== day()) {
