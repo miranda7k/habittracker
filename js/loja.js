@@ -159,7 +159,7 @@ function initShop(s) {
     s.schemaVersion = 3;
   }
   if (
-    ![3, 4].includes(s.schemaVersion) ||
+    s.schemaVersion<3||s.schemaVersion>schema ||
     s.paid.length !== s.items.length ||
     !s.paid.every((v, j) =>
       [oldPrices[s.items[j]], goods[s.items[j]].price].includes(v),
@@ -190,14 +190,11 @@ function outfit() {
   if (tab === 4) return gymArt();
   return [3, 2, 1, 0, 4].map((j) => worn(j)?.art || "").join("");
 }
-function room() {
-  return `<path fill="${worn(6).color}" d="M0 75H500V360H0"/><path fill="#dfad89" d="M0 266H500V360H0"/><rect x="15" y="108" width="119" height="137" rx="15" fill="#fff5df"/>${flower(75, 175, 5, worn(6).color)}<rect x="366" y="128" width="130" height="132" rx="30" fill="#faf2ec"/><path fill="#90bcb2" d="M338 224H500V299H338Z"/><ellipse cx="243" cy="309" rx="183" ry="38" fill="#fff2ed"/>`;
-}
 function store() {
   const wallet = balance();
   return `<h1>Lojinha</h1><p>Experimente antes de comprar. Combine uma peça por categoria.</p>
  <div class="tabs">${slots
-   .concat("Guarda-roupa")
+   .concat("Móveis","Guarda-roupa")
    .map(
      (s, i) =>
        `<button aria-pressed="${shopTab === i}" data-shop="category" data-id="${i}">${s}</button>`,
@@ -209,14 +206,14 @@ function store() {
      .map(({ slot, name, price }, i) => {
        const index = state.items.indexOf(i),
          owned = index >= 0,
-         using = state.slots[slot] === i;
-       if (shopTab === slots.length ? !owned : shopTab !== slot) return "";
+         using = slot===7?state.room.layout.some(v=>v.id===i):state.slots[slot]===i;
+       if (shopTab === slots.length+1 ? !owned : shopTab !== slot) return "";
        const rarity =
          price >= 3000 ? 3 : price >= 800 ? 2 : price >= 200 ? 1 : 0;
        return `<article class="row product" style="border-left:5px solid ${["#88c798", "#6bb4ee", "#bc86df", "#ffc348"][rarity]}">
  <button data-shop="tryOn" data-id="${i}"><span>${name}<small>${["Comum", "Raro", "Épico", "Lendário"][rarity]} · ${preview === i ? "Cancelar prévia" : "Provar"}</small></span></button>
  ${owned ? `<button data-shop="refund" data-id="${i}">Devolver</button>` : ""}
- <button class="green" data-shop="${owned || preview === i ? "buy" : "tryOn"}" data-id="${i}" ${!owned && preview === i && wallet < price ? "disabled" : ""}>${owned ? (using ? "Tirar" : "Usar") : (preview === i ? "Comprar " : "") + coin + price}</button></article>`;
+ <button class="green" data-shop="${owned || preview === i ? "buy" : "tryOn"}" data-id="${i}" ${!owned && preview === i && wallet < price ? "disabled" : ""}>${owned ? (slot===7?"Decorar":using ? "Tirar" : "Usar") : (preview === i ? "Comprar " : "") + coin + price}</button></article>`;
      })
      .join("") || "<p>Suas compras vão aparecer aqui.</p>"
  }`;
@@ -251,9 +248,10 @@ function buy(i){
  const g=goods[i],purchase=!state.items.includes(i)
  if(!g)return
  if(purchase&&(preview!==i||balance()<g.price||!confirm("Comprar "+g.name+" por "+g.price+" moedas?")))return
+ if(g.drawing&&!purchase){page(5);decorating=true;placeItem(i);return}
  const copy=structuredClone(state)
  if(purchase){copy.items.push(i);copy.paid.push(g.price)}
- copy.slots[g.slot]=copy.slots[g.slot]===i?null:i
+ if(!g.drawing)copy.slots[g.slot]=copy.slots[g.slot]===i?null:i
  if(!commitShop(copy))return
  $("#garden").scrollIntoView({block:"nearest"})
  if(purchase){
@@ -268,7 +266,7 @@ function refund(i){
  const copy=structuredClone(state)
  copy.items.splice(j,1);copy.paid.splice(j,1)
  copy.slots=copy.slots.map(v=>v===i?null:v)
- copy.wear=copy.bg=null
+ copy.room.layout=copy.room.layout.filter(v=>v.id!==i);focusItem=null;copy.wear=copy.bg=null
  commitShop(copy)
 }
 function confetti() {if(reduced())return;$(".confetti")?.remove()

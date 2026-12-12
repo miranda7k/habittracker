@@ -1247,3 +1247,16 @@ body:has(dialog[open]){overflow:hidden}
 body:is([data-tab="4"],[data-tab="2"]) #garden{position:relative}
 }
 @media(prefers-reduced-motion:reduce){#scene:hover .mid,#scene:hover .front{transform:none}}
+#homeRoom{background:#e2f2e5;color:var(--green);padding:6px}
+#furniture{position:absolute;inset:0;pointer-events:none}
+#furniture button{position:absolute;width:20%;height:25%;padding:0;opacity:1;touch-action:none}
+#furniture svg{width:100%;height:100%;pointer-events:none}
+#furniture.editing{z-index:3;background:linear-gradient(to right,#fff9 1px,transparent 1px) 0 0/20% 100%,linear-gradient(#fff9 1px,transparent 1px) 0 0/100% 25%}
+.editing button{pointer-events:auto;outline:1px dashed #376243}
+#scene:has(.editing) :is(#weather,#speech,#pet){visibility:hidden}
+#pet[data-room]:not([data-room=""]){left:var(--rx,50%);top:var(--ry,52%);width:44%;height:59%;translate:-50% -50%}
+#pet:is([data-room="Caminha"],[data-room="Sofá"]){scale:.78 .68}
+#pet[data-room="Aquário"] .head{transform:rotate(12deg)}
+#pet[data-room="Bola de pelúcia"] svg{animation:jump 2s infinite}
+@media(max-width:450px){header .wrap{gap:3px}strong{font-size:18px}strong img{width:34px}#money{padding:6px;font-size:13px;gap:3px}}
+@media(min-width:800px) and (max-width:1120px){nav button{flex-direction:column;font-size:12px;padding:8px 5px}}

@@ -97,7 +97,7 @@ function page(i) {
       { duration: 220 },
     );
   preview = null;
-  tab = i;
+  tab = i;decorating=false;focusItem=null;
   if (tab === 4) say("treino");
   selected = day();
   render();
@@ -114,7 +114,7 @@ function render() {
   $("#money").innerHTML = coin + balance();
   document.body.dataset.tab = tab;
   profile();
-  $("#panel").innerHTML = [daily, progress, store, agenda, gym][tab]();
+  $("#panel").innerHTML = [daily, progress, store, agenda, gym,roomPanel][tab]();
 }
 function streak(h) {
   if (!h.done.length) return 0;
@@ -385,7 +385,7 @@ function profile() {
   const xp = xpTotal(),
     stage = Math.min(3, Math.floor(xp / 200));
   chat(mood, stage, hour);
-  scene(hour);
+  scene(hour);furniture();
   $("#scene").dataset.pose = tab === 4 ? gymPose() : "";
   $("#pet").innerHTML = deer(stage, mood);
   $("#profile").innerHTML =
@@ -460,7 +460,7 @@ const goods = [
   { name: "Lavanda", price: 10, color: "#d8caf8" },
   { name: "Céu azul", price: 10, color: "#b0dcff" },
 ];
-catalog();
+catalog();furnitureCatalog();
 function progress() {
   return `<h1>Progresso</h1><p>${total()} conclusões · ${xpTotal()} XP</p>
  ${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
@@ -552,7 +552,7 @@ async function restore(input) {
     const next = validate(JSON.parse(await input.files[0].text()));
     if(!input.isConnected)return;if (confirm("Substituir todos os dados por este backup?")) {
       localStorage.setItem(key, JSON.stringify(next));
-      graphId = 0;
+      focusItem=null;decorating=false;graphId = 0;
       historyDate = "";
       lastTalk = 0;
       preview = null;
@@ -594,7 +594,7 @@ window.addEventListener("storage", (e) => {
     if ($("dialog").open) $("dialog").close();
     state = next;
     preview = null;
-    graphId = 0;
+    focusItem=null;decorating=false;graphId = 0;
     render();
   } catch {
     warning();
@@ -605,7 +605,7 @@ function refresh() {
   if (today !== day()) {
     today = selected = day();
     render();
-  } else if (hour !== new Date().getHours()) profile();
+  } else if (hour !== new Date().getHours()) profile();else if(indoors()&&!decorating&&new Date().getSeconds()%30===0)furniture();
   hour = new Date().getHours();
 }
 // Todos os relógios param quando a página fica oculta.

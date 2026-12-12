@@ -112,7 +112,7 @@ const umbrella =
   '<path d="M232 211V82" stroke="#875659" stroke-width="6"/><path fill="#f87b97" d="M167 85Q233 -19 300 85Z"/><path fill="#fff0cc" d="M213 85Q231 -13 253 85Z"/>';
 const sweat = '<path fill="#84dafb" d="M236 94q-19 29 0 29q19 0 0 -29"/>';
 function climateArt() {
-  if (tab === 4 || !weatherKind()) return "";
+  if (tab === 4 || indoors() || !weatherKind()) return "";
   return (
     (wet() && !worn(4) ? umbrella : "") +
     (state.weather.temp >= 30

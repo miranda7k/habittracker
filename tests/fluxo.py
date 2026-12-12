@@ -24,7 +24,7 @@ E("""localStorage.setItem(key,JSON.stringify({start:day(-2),name:'Mel',items:[0]
 p.reload()
 assert E("balance()===5&&streak(state.habits[0])===2")
 
-assert E('state.schemaVersion===4&&!!localStorage.getItem(key+".original")')
+assert E('state.schemaVersion===schema&&!!localStorage.getItem(key+".original")')
 E("localStorage.clear()")
 p.reload()
 # Rotina, treino, loja e restauração offline

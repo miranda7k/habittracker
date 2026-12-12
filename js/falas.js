@@ -119,7 +119,7 @@ function chat(mood, stage, hour) {
         : hour < 18
           ? "tarde"
           : "noite",
-    worn(6) ? "quarto" : currentPlace(),
+    indoors() ? "quarto" : currentPlace(),
   ];
   if (kind)
     contexts.push(
@@ -130,6 +130,7 @@ function chat(mood, stage, hour) {
           ? "calor"
           : kind,
     );
+if(indoors())for(const entry of state.room.layout){const item=goods[entry.id].name;if(lines[item])contexts.push(item)}
   if (tab === 4) contexts = ["treino"];
   if (
     !state.name ||
