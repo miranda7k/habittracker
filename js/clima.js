@@ -29,7 +29,7 @@ let weatherTask;
 async function updateWeather() {
   const target = state.location;
   if (
-    state.noWeather ||
+    document.hidden || state.noWeather ||
     weatherTask === target ||
     !navigator.onLine ||
     Date.now() - state.weather?.at < 1800000
@@ -53,9 +53,9 @@ async function updateWeather() {
     state.weather = data;
     persist();
     scene(new Date().getHours());
-    if (!$("#naming") && !$("dialog").open) profile();
+    if (!touching && !$("#naming") && !$("dialog").open) profile();
   } catch {
-    /* O último boletim continua disponível offline. */
+    $("#weather").title="Sem conexão com o clima. Mantendo o último boletim.";
   } finally {
     if (weatherTask === target) weatherTask = null;
   }

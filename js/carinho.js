@@ -76,7 +76,7 @@ function installTouch() {
     pet.append(heart);
     setTimeout(() => heart.remove(), 1200);
   }
-  setInterval(() => {
+  visibleInterval(() => {
     if (
       touching ||
       document.hidden ||

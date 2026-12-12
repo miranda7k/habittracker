@@ -1227,3 +1227,23 @@ dialog:has(.pick) {
   outline: 3px solid #285e9a;
   outline-offset: 1px;
 }
+/* A moldura segue a proporção do desenho em todas as abas. */
+body #garden #scene{height:auto;aspect-ratio:500/360;isolation:isolate}
+#back{overflow:hidden;pointer-events:none}
+.land{inset:0;display:block}
+.mid,.front{transform-origin:center}
+#scene:hover .mid{transform:scale(1.018) translateX(2px)}
+#scene:hover .front{transform:scale(1.024) translateX(-3px)}
+button{touch-action:manipulation}
+button:disabled{cursor:not-allowed;opacity:.58}
+body{color-scheme:light}
+main.wrap{padding-bottom:calc(125px + env(safe-area-inset-bottom))}
+dialog{overflow:auto;overscroll-behavior:contain;scroll-padding-block:60px}
+input,select{scroll-margin-block:65px}
+body:has(dialog[open]){overflow:hidden}
+#scene .confetti{pointer-events:none}
+#scene .land{animation:none}
+@media(max-width:799px){
+body:is([data-tab="4"],[data-tab="2"]) #garden{position:relative}
+}
+@media(prefers-reduced-motion:reduce){#scene:hover .mid,#scene:hover .front{transform:none}}

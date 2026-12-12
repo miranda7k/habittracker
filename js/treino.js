@@ -263,7 +263,7 @@ function tickGym() {
   $("#rest").textContent = "Descanso " + duration(remaining + 999) + " · Pular";
   $("#series button").disabled = remaining > 0;
 }
-setInterval(tickGym, 1000);
+
 function cancelGym() {
   if (!confirm("Encerrar? As séries feitas ficam no histórico.")) return;
   const l = state.session;

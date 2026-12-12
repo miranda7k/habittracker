@@ -67,16 +67,16 @@ let tab = 0,
 const active = (d) => state.habits.filter((h) => scheduled(h, d));
 const finished = (d) => active(d).filter((h) => h.done.includes(d)).length;
 const total = () => state.habits.reduce((s, h) => s + h.done.length, 0);
-function persist() {
-  if (locked) {
-    warning();
-    return;
-  }
-  try {
-    localStorage.setItem(key, JSON.stringify(state));
-  } catch {
-    warning();
-  }
+// Uma única escrita. A loja só publica a cópia após o armazenamento aceitar.
+function persist(next=state){
+ if(locked){warning();return false}
+ try {
+ const raw=JSON.stringify(next)
+ localStorage.setItem(key,raw)
+ originalRaw=raw
+ $("#warning").textContent=""
+ return true
+ }catch{warning();return false}
 }
 function save() {
   persist();
@@ -88,7 +88,7 @@ function toast(msg) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 2600);
 }
 function page(i) {
-  if (!reduced())
+  $("#panel").getAnimations().forEach(a=>a.cancel());if (!reduced())
     $("#panel").animate(
       [
         { opacity: 0.5, transform: "translateY(8px)" },
@@ -373,7 +373,7 @@ function profile() {
   for (let i = 1; day(-i) > last && missed < 10; i++)
     if (active(day(-i)).length) missed++;
   const mood =
-    hour >= 22
+    hour >= 22 || hour < 6
       ? "Dormindo"
       : fraction === 1
         ? "Radiante"
@@ -410,12 +410,12 @@ function profile() {
       }
     };
 }
-function react(action) {
-  const pet = $("#pet");
-  pet.className = "";
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => (pet.className = action)),
-  );
+let reactionFrame
+function react(action){
+ cancelAnimationFrame(reactionFrame)
+ const pet=$("#pet")
+ pet.className=""
+ if(!reduced())reactionFrame=requestAnimationFrame(()=>{reactionFrame=requestAnimationFrame(()=>pet.className=action)})
 }
 function petMe() {
   react("wiggle");
@@ -550,7 +550,7 @@ async function restore(input) {
   if (!input.files.length) return;
   try {
     const next = validate(JSON.parse(await input.files[0].text()));
-    if (confirm("Substituir todos os dados por este backup?")) {
+    if(!input.isConnected)return;if (confirm("Substituir todos os dados por este backup?")) {
       localStorage.setItem(key, JSON.stringify(next));
       graphId = 0;
       historyDate = "";
@@ -577,10 +577,10 @@ state = validate(state);
 try {
   const raw = (originalRaw = localStorage.getItem(key));
   const input = raw ? JSON.parse(raw) : state;
-  if (raw && !input.schemaVersion && !localStorage.getItem(key + ".original"))
-    localStorage.setItem(key + ".original", raw);
-  state = validate(input);
-  localStorage.setItem(key, JSON.stringify(state));
+  const legacy=raw&&!input.schemaVersion
+ state=validate(input)
+ if(legacy&&!localStorage.getItem(key+".original"))localStorage.setItem(key+".original",raw)
+ if(raw!==JSON.stringify(state))persist()
 } catch {
   locked = true;
   warning();
@@ -588,9 +588,9 @@ try {
 installTouch();
 render();
 window.addEventListener("storage", (e) => {
-  if (e.key !== key || !e.newValue || locked) return;
+  if(e.key!==key||!e.newValue||locked)return;
   try {
-    const next = validate(JSON.parse(e.newValue));
+    if(localStorage.getItem(key)!==e.newValue)return;const next = validate(JSON.parse(e.newValue));
     if ($("dialog").open) $("dialog").close();
     state = next;
     preview = null;
@@ -608,7 +608,22 @@ function refresh() {
   } else if (hour !== new Date().getHours()) profile();
   hour = new Date().getHours();
 }
-setInterval(refresh, 30000);
+// Todos os relógios param quando a página fica oculta.
+function visibleInterval(fn,ms){
+ let id
+ function sync(){
+ clearInterval(id)
+ if(!document.hidden)id=setInterval(fn,ms)
+ }
+ document.addEventListener("visibilitychange",sync)
+ sync()
+}
+visibleInterval(refresh,1000)
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden){refresh();tickGym();updateWeather()}
+ else clearInterval(speechTimer)
+})
+window.addEventListener("pageshow",refresh)
 window.addEventListener("focus", refresh);
 
 // No modo arquivo, todo o aplicativo funciona sem registro de worker.
@@ -620,7 +635,7 @@ if (location.protocol !== "file:") {
 }
 if (location.protocol !== "file:" && "serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("./service-worker.js")
+    .register("./service-worker.js",{updateViaCache:"none"})
     .then(watchUpdate)
     .catch(() => toast("Modo offline indisponível"));
 }
@@ -636,14 +651,18 @@ function watchUpdate(reg) {
     button.id = "update";
     button.className = "green";
     button.textContent = "Tem novidade! Toque para atualizar";
-    button.onclick = () => reg.waiting?.postMessage("update");
+    button.onclick=()=>{if(reg.waiting)reg.waiting.postMessage("update");else location.reload()}
     document.body.append(button);
   };
   offer();
   const watch = () => reg.installing?.addEventListener("statechange", offer);
   watch();
-  reg.onupdatefound = watch;
+reg.onupdatefound = watch;
+ const check=()=>{offer();if(navigator.onLine&&!document.hidden)reg.update().catch(()=>{if(reg.waiting)offer()})}
+ document.addEventListener("visibilitychange",check)
+ window.addEventListener("pageshow",check)
 }
 updateWeather();
-setInterval(updateWeather, 300000);
+visibleInterval(updateWeather, 300000);
 window.addEventListener("online", updateWeather);
+visibleInterval(tickGym,1000)

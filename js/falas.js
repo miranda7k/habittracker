@@ -97,7 +97,7 @@ function say(context) {
     .replaceAll("@", () => state.user || "meu bem");
   node.textContent = text;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  node.animate([{ scale: ".9" }, { scale: "1.04" }, { scale: "1" }], {
+  node.getAnimations().forEach(a=>a.cancel()); node.animate([{ scale: ".9" }, { scale: "1.04" }, { scale: "1" }], {
     duration: 330,
   });
   const chars = Array.from(text);
@@ -146,8 +146,8 @@ function chat(mood, stage, hour) {
           : contexts[Math.floor(Math.random() * contexts.length)],
     );
 }
-function chatter() {
-  setTimeout(
+let talkTimeout;function chatter() {clearTimeout(talkTimeout);if(document.hidden)return;
+  talkTimeout=setTimeout(
     () => {
       if (
         !document.hidden &&
@@ -163,3 +163,4 @@ function chatter() {
   );
 }
 chatter();
+document.addEventListener("visibilitychange",chatter)

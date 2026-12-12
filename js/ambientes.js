@@ -53,7 +53,7 @@ function scene(hour) {
   const stamp = place + el.dataset.time + weatherKind();
   if (bg.dataset.key === stamp) return;
   bg.dataset.key = stamp;
-  bg.innerHTML = `<svg class="land" viewBox="0 0 500 360" preserveAspectRatio="none">
+  bg.innerHTML = `<svg class="land" viewBox="0 0 500 360" preserveAspectRatio="xMidYMid meet">
  <g class="sky">${night ? times(26, (i) => `<circle fill="white" cx="${(i * 157) % 500}" cy="${(i * 37) % 160}" r="2"/>`) : ""}
  <circle cx="425" cy="58" r="31" fill="${night ? "#fffbde" : "#fff490"}"/>
  <path class="cloud" fill="#ffffffac" d="M0 70Q5 46 27 52Q52 10 76 51Q102 45 117 70Z"/></g>
