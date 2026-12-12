@@ -113,6 +113,7 @@ function render() {
   $("#settings").innerHTML = icon("gear");
   $("#money").innerHTML = coin + balance();
   document.body.dataset.tab = tab;
+$("#countdown")?.remove();if(eventsToday().includes(1)&&tab!==4){$("#scene").insertAdjacentHTML("beforeend",'<small id="countdown"></small>');yearTick()}
   profile();
   $("#panel").innerHTML = [daily, progress, store, agenda, gym,roomPanel][tab]();
 waterTick()
@@ -462,10 +463,10 @@ const goods = [
   { name: "Lavanda", price: 10, color: "#d8caf8" },
   { name: "Céu azul", price: 10, color: "#b0dcff" },
 ];
-catalog();furnitureCatalog();
+catalog();furnitureCatalog();seasonalCatalog();
 function progress() {
   return `<h1>Progresso</h1><p>${total()} conclusões · ${xpTotal()} XP</p>
- ${waterStats()}${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
+ <article><h2>Conquistas de temporada</h2>${state.events.map(i=>"🏅 "+seasons[i][0]).join(" · ")||"Visite durante uma festa para ganhar uma medalha!"}</article>${waterStats()}${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
    const d = day(i - 6),
      count = active(d).length,
      n = finished(d);
@@ -589,7 +590,7 @@ try {
   locked = true;
   warning();
 }
-installTouch();
+attendance();installTouch();
 render();
 window.addEventListener("storage", (e) => {
   if(e.key!==key||!e.newValue||locked)return;
@@ -605,10 +606,10 @@ window.addEventListener("storage", (e) => {
   }
 });
 let hour = new Date().getHours();
-function refresh() {
+function refresh() {yearTick();
 if(today===day())waterTick()
   if (today !== day()) {
-    today = selected = day();
+    today = selected = day();attendance();
     render();
   } else if (hour !== new Date().getHours()) profile();else if(indoors()&&!decorating&&new Date().getSeconds()%30===0)furniture();
   hour = new Date().getHours();

@@ -50,7 +50,7 @@ function scene(hour) {
     $("#weather").hidden = true;
     el.classList.remove("rain");
   }
-  const stamp = place + el.dataset.time + weatherKind()+state.room.theme+chosen(6);
+  const stamp = place + el.dataset.time + weatherKind()+state.room.theme+chosen(6)+eventsToday().join(",");
   if (bg.dataset.key === stamp) return;
   bg.dataset.key = stamp;
   bg.innerHTML = `<svg class="land" viewBox="0 0 500 360" preserveAspectRatio="xMidYMid meet">
@@ -58,5 +58,5 @@ function scene(hour) {
  <circle cx="425" cy="58" r="31" fill="${night ? "#fffbde" : "#fff490"}"/>
  <path class="cloud" fill="#ffffffac" d="M0 70Q5 46 27 52Q52 10 76 51Q102 45 117 70Z"/></g>
  <g class="mid">${tab === 4 ? gymScene() : indoors()?interior(night,effects) : landscape(place)}</g>
- <g class="front">${place === "Cidade" ? `<path fill="#797e93" d="M0 235H500V360H0"/><path stroke="#fff7cb" stroke-dasharray="42 17" stroke-width="6" d="M0 333H500"/>${[48, 452].map((x) => `<path stroke="#435569" stroke-width="8" d="M${x} 263V141"/><circle class="lamp" cx="${x}" cy="140" r="19"/>`).join("")}` : '<ellipse cx="249" cy="344" rx="188" ry="9" fill="#fff3"/>'}</g>${tab===4||indoors()?"":effects}</svg>`;
+ <g class="front">${place === "Cidade" ? `<path fill="#797e93" d="M0 235H500V360H0"/><path stroke="#fff7cb" stroke-dasharray="42 17" stroke-width="6" d="M0 333H500"/>${[48, 452].map((x) => `<path stroke="#435569" stroke-width="8" d="M${x} 263V141"/><circle class="lamp" cx="${x}" cy="140" r="19"/>`).join("")}` : '<ellipse cx="249" cy="344" rx="188" ry="9" fill="#fff3"/>'}</g>${tab===4||indoors()?"":effects}${tab===4?"":eventDecor()}</svg>`;
 }

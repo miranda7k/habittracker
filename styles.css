@@ -1271,3 +1271,7 @@ summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--green);font-
 dialog details{margin:8px 0;border-block:1px solid var(--edge)}
 #pet[data-thirst=yes] .head{transform:translateY(5px) rotate(-6deg)}
 #pet[data-thirst=yes] .ear{animation:none;transform:rotate(-20deg)}
+.firework{animation:burst 2.8s ease-out infinite;transform-origin:0 0}
+@keyframes burst{0%{transform:scale(.05);opacity:0}30%{opacity:1}80%,100%{transform:scale(1.25);opacity:0}}
+#countdown{position:absolute;top:7px;right:8px;font-size:12px;font-weight:bold;color:#71483b;background:#fff6dc;padding:7px;border-radius:20px;pointer-events:none}
+.product small{max-width:165px}

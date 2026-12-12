@@ -194,7 +194,7 @@ function store() {
   const wallet = balance();
   return `<h1>Lojinha</h1><p>Experimente antes de comprar. Combine uma peça por categoria.</p>
  <div class="tabs">${slots
-   .concat("Móveis","Guarda-roupa")
+   .concat("Móveis","Guarda-roupa","Coleções")
    .map(
      (s, i) =>
        `<button aria-pressed="${shopTab === i}" data-shop="category" data-id="${i}">${s}</button>`,
@@ -207,12 +207,12 @@ function store() {
        const index = state.items.indexOf(i),
          owned = index >= 0,
          using = slot===7?state.room.layout.some(v=>v.id===i):state.slots[slot]===i;
-       if (shopTab === slots.length+1 ? !owned : shopTab !== slot) return "";
+       if(shopTab===9?goods[i].season===undefined||!seasonOpen(goods[i].season):shopTab===8?!owned:shopTab!==slot||!owned&&!available(goods[i])) return "";
        const rarity =
          price >= 3000 ? 3 : price >= 800 ? 2 : price >= 200 ? 1 : 0;
        return `<article class="row product" style="border-left:5px solid ${["#88c798", "#6bb4ee", "#bc86df", "#ffc348"][rarity]}">
- <button data-shop="tryOn" data-id="${i}"><span>${name}<small>${["Comum", "Raro", "Épico", "Lendário"][rarity]} · ${preview === i ? "Cancelar prévia" : "Provar"}</small></span></button>
- ${owned ? `<button data-shop="refund" data-id="${i}">Devolver</button>` : ""}
+ <button data-shop="tryOn" data-id="${i}"><span>${name}${goods[i].season!==undefined?`<small>${seasons[goods[i].season][0]} · ${goods[i].gift?"Presente":"Edição limitada"}</small>`:""}<small>${["Comum", "Raro", "Épico", "Lendário"][rarity]} · ${preview === i ? "Cancelar prévia" : "Provar"}</small></span></button>
+ ${owned && !goods[i].gift ? `<button data-shop="refund" data-id="${i}">Devolver</button>` : ""}
  <button class="green" data-shop="${owned || preview === i ? "buy" : "tryOn"}" data-id="${i}" ${!owned && preview === i && wallet < price ? "disabled" : ""}>${owned ? (slot===7?"Decorar":using ? "Tirar" : "Usar") : (preview === i ? "Comprar " : "") + coin + price}</button></article>`;
      })
      .join("") || "<p>Suas compras vão aparecer aqui.</p>"
@@ -246,7 +246,7 @@ function commitShop(copy){
 }
 function buy(i){
  const g=goods[i],purchase=!state.items.includes(i)
- if(!g)return
+ if(!g||purchase&&!available(g))return
  if(purchase&&(preview!==i||balance()<g.price||!confirm("Comprar "+g.name+" por "+g.price+" moedas?")))return
  if(g.drawing&&!purchase){page(5);decorating=true;placeItem(i);return}
  const copy=structuredClone(state)
@@ -262,7 +262,7 @@ function buy(i){
 }
 function refund(i){
  const j=state.items.indexOf(i)
- if(j<0||!confirm("Devolver por "+state.paid[j]+" moedas?"))return
+ if(j<0||goods[i].gift||!confirm("Devolver por "+state.paid[j]+" moedas?"))return
  const copy=structuredClone(state)
  copy.items.splice(j,1);copy.paid.splice(j,1)
  copy.slots=copy.slots.map(v=>v===i?null:v)
