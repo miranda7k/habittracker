@@ -688,3 +688,12 @@ body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-a
 @keyframes fall{to{transform:translate(-14px,96px)}}
 .rain .deer{animation:jump 5s infinite}
 dialog input[type=checkbox]{width:24px;margin:0;vertical-align:middle;accent-color:var(--green)}
+.tabs{display:flex;flex-wrap:wrap}
+.tabs [aria-pressed=true]{background:#deefdb;color:var(--green)}
+.product{flex-wrap:wrap;gap:4px;padding:8px}
+.product button{padding:8px}
+.product button:first-child{text-align:left;margin-right:auto}
+.confetti span{position:absolute;top:0;pointer-events:none;font-size:24px;animation:party 1.4s both}
+@keyframes party{from{transform:translateY(-40px)}to{transform:translateY(375px) rotate(270deg);opacity:0}}
+.spark{animation:twinkle 1.7s infinite alternate}
+@keyframes twinkle{to{opacity:.25}}

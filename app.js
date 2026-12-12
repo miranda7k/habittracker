@@ -39,7 +39,7 @@ const habit = (title, type) => ({
   type,
   start: day(),
   end: null,
-  done: [],plans:[{from:day(),days:every,r:-1}],
+  done: [],rewards:[],plans:[{from:day(),days:every,r:-1}],
 });
 const key = "morHabit1";
 let state = {
@@ -79,7 +79,7 @@ function toast(msg) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 2600);
 }
 function page(i) {
-  tab = i;
+  preview=null;tab = i;
   selected = day();
   render();
 }
@@ -137,10 +137,18 @@ function bar(value) {
 function toggle(i) {
   const h = state.habits[i],
     add = !h.done.includes(selected);
-  if (!add && balance() < 5)
-    return toast("Essas moedas já foram usadas. Devolva um item na loja.");
-  if (add) h.done.push(selected);
-  else h.done.splice(h.done.indexOf(selected), 1);
+let reward=0
+if(add){
+ h.done.push(selected)
+ const r=plan(h,selected).r
+ const complete=r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selected))
+ reward=8+(complete?6:0)+(streak(h)>=7?3:0)
+ h.rewards.push(reward)
+}else{
+ const j=h.done.indexOf(selected)
+ if(balance()<h.rewards[j])return toast('Devolva um item antes de remover essa conclusão.')
+ h.done.splice(j,1);h.rewards.splice(j,1)
+}
   save();
   if (add) {
     react("jump");
@@ -148,7 +156,7 @@ function toggle(i) {
 if(r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selected))){
  $("#speech").textContent="Rotina completa! ♡";react("wiggle")
 }
-toast("+10 XP  •  +5 moedas");
+toast("+10 XP  •  +"+reward+" moedas");
   }
 }
 function dialog(title, body, submit) {
@@ -245,7 +253,7 @@ function deer(stage, mood) {
     happy = mood === "Radiante";
   return `<svg viewBox="0 0 300 270" class="deer s${stage}">
  <defs>
- <radialGradient id="fur" cy=".26" r=".8"><stop stop-color="#ffdaaa"/><stop offset=".7" stop-color="#f7b779"/><stop offset="1" stop-color="#de8959"/></radialGradient>
+ <radialGradient id="fur" cy=".26" r=".8"><stop stop-color="${worn(3)?.color||"#ffdaaa"}"/><stop offset=".7" stop-color="${worn(3)?.color||"#f7b779"}"/><stop offset="1" stop-color="${worn(3)?.color||"#de8959"}" stop-opacity="1"/></radialGradient>
  <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#341d25"/><stop offset=".65" stop-color="#543235"/><stop offset="1" stop-color="#aa6543"/></linearGradient>
  <radialGradient id="pink"><stop stop-color="#ff8884"/><stop offset="1" stop-color="#ff9185" stop-opacity="0"/></radialGradient>
  </defs>
@@ -281,7 +289,7 @@ function deer(stage, mood) {
  <path fill="${happy || mood === "Feliz" ? "#ff998b" : "none"}" stroke="#703d31" stroke-linecap="round" stroke-width="3" d="M140 163Q150 ${sad ? 155 : 175} 160 163${happy || mood === "Feliz" ? "Q150 188 140 163" : ""}"/>
  ${happy || stage === 3 ? mirror(() => shine) : ""}
  ${closed ? '<text x="205" y="48" fill="#6379aa" font-size="28" font-weight="bold">zZz</text>' : ""}
- ${climateArt()}${goods[state.wear]?.art || ""}</g></svg>`;
+ ${climateArt()}${outfit()}</g></svg>`;
 }
 // Níveis de 100 XP. Dois dias completos de ausência mudam o humor.
 function profile() {
@@ -389,44 +397,7 @@ const goods = [
   { name: "Lavanda", price: 10, color: "#d8caf8" },
   { name: "Céu azul", price: 10, color: "#b0dcff" },
 ];
-function balance() {
-  return total() * 5 - state.items.reduce((s, i) => s + goods[i].price, 0);
-}
-function store() {
-  return (
-    "<h1>Lojinha</h1><p>Ganhe 5 moedas por hábito concluído.</p>" +
-    goods
-      .map(({ name, price, color, art }, i) => {
-        const owned = state.items.includes(i),
-          using = [state.wear, state.bg].includes(i);
-        return `${i === 5 ? "<h2>Cores do céu</h2>" : ""}<article class="row">
- <i style="background:${color || "#fff4da"}">${art ? `<svg viewBox="${["40 25 90 90", "60 -50 180 180", "60 38 180 180", "50 -35 200 200", "60 115 180 180"][i]}">${art}</svg>` : ""}</i>
- <b>${name}</b><button class="green" onclick="buy(${i})" ${!owned && balance() < price ? "disabled" : ""}>${owned ? (using ? "Tirar" : "Usar") : coin + price}</button>
- ${owned ? `<button onclick="refund(${i})">Devolver</button>` : ""}</article>`;
-      })
-      .join("")
-  );
-}
-function buy(i) {
-  const item = goods[i],
-    slot = item.color ? "bg" : "wear";
-  if (!state.items.includes(i)) {
-    if (
-      balance() < item.price ||
-      !confirm("Comprar " + item.name + " por " + item.price + " moedas?")
-    )
-      return;
-    state.items.push(i);
-  }
-  state[slot] = state[slot] === i ? null : i;
-  save();
-}
-function refund(i) {
-  if (!confirm("Devolver e recuperar " + goods[i].price + " moedas?")) return;
-  state.items = state.items.filter((id) => id !== i);
-  for (const slot of ["bg", "wear"]) if (state[slot] === i) state[slot] = null;
-  save();
-}
+catalog()
 function progress() {
   return `<h1>Progresso</h1><p>${total()} conclusões · ${total() * 10} XP</p>
  ${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
@@ -470,9 +441,7 @@ function validate(s) {
           (d) =>
             valid(d) && d >= h.start && d <= day() && (!h.end || d < h.end),
         ),
-    ) ||
-    s.items.reduce((a, i) => a + goods[i].price, 0) >
-      s.habits.reduce((a, h) => a + h.done.length * 5, 0)
+    )
   )
     throw Error("Backup inválido");
   return migrate(s);
@@ -508,7 +477,7 @@ async function restore(input) {
   try {
     const next = validate(JSON.parse(await input.files[0].text()));
     if (confirm("Substituir todos os dados por este backup?")) {
-      state = next;locked=false;$("#warning").textContent="";
+      preview=null;state = next;locked=false;$("#warning").textContent="";
       tab = 0;
       selected = day();
       save();

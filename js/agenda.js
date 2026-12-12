@@ -13,10 +13,10 @@ if(!places.concat("Automático").includes(s.place))s.place="Praia"
  s.routines=[]
  for(const h of s.habits)h.plans=[{from:h.start,days:every,r:-1}]
  }
- if(s.schemaVersion!==2||!Array.isArray(s.routines)||!s.routines.every(r=>typeof r.name==='string'&&r.name.length<=40&&/^#[0-9a-f]{6}$/i.test(r.color))||
+ if(![2,3].includes(s.schemaVersion)||!Array.isArray(s.routines)||!s.routines.every(r=>typeof r.name==='string'&&r.name.length<=40&&/^#[0-9a-f]{6}$/i.test(r.color))||
  !s.habits.every(h=>Array.isArray(h.plans)&&h.plans.length&&h.plans.every((p,i)=>validDays(p.days)&&Number.isInteger(p.r)&&p.r>=-1&&p.r<s.routines.length&&
  (i?p.from>h.plans[i-1].from&&p.from<=day(1)&&Number.isFinite(+date(p.from)):p.from===h.start))&&h.done.every(d=>scheduled(h,d))))throw Error()
- return s
+ initShop(s);return s
 }
 function picker(days=every){
  return `<div class="pick">${weekdays.map((w,i)=>`<button type="button" aria-label="${w}" aria-pressed="${days.includes(i)}" onclick="this.ariaPressed=this.ariaPressed!=='true'">${w[0]}</button>`).join('')}</div>
