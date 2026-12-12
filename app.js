@@ -115,6 +115,7 @@ function render() {
   document.body.dataset.tab = tab;
   profile();
   $("#panel").innerHTML = [daily, progress, store, agenda, gym,roomPanel][tab]();
+waterTick()
 }
 function streak(h) {
   if (!h.done.length) return 0;
@@ -142,6 +143,7 @@ function daily() {
      return `<button ${d > day() ? "disabled" : ""} class="${d === selected ? "on" : ""}" onclick="selected='${d}';render()">${t}<b>${d.slice(-2)}</b></button>`;
    })
    .join("")}</div>
+${current?waterCard():""}
  <div class="row"><b>${n} de ${list.length} concluídos</b><b class="percent">${list.length ? Math.round((100 * n) / list.length) : 0}%</b></div>
  ${bar((n / list.length) * 100 || 0)}
  ${
@@ -357,7 +359,7 @@ function deer(stage, mood) {
  <ellipse class="yawn" cx="150" cy="170" rx="10" ry="12" fill="#814544"/></g>
 <g class="sniff">${flower(134, 182, 1.7, "#ff8fab")}</g>
 <ellipse class="paw" fill="url(#fur)" cx="84" cy="176" rx="16" ry="24"/>
-${climateArt()}${outfit()}</g></svg>`;
+${climateArt()}${outfit()}${waterArt()}</g></svg>`;
 }
 // Níveis de 100 XP. Dois dias completos de ausência mudam o humor.
 function profile() {
@@ -463,7 +465,7 @@ const goods = [
 catalog();furnitureCatalog();
 function progress() {
   return `<h1>Progresso</h1><p>${total()} conclusões · ${xpTotal()} XP</p>
- ${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
+ ${waterStats()}${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
    const d = day(i - 6),
      count = active(d).length,
      n = finished(d);
@@ -510,16 +512,18 @@ function validate(s) {
   return migrate(s);
 }
 function settingsPanel() {
+$("dialog").addEventListener("close",waterTick,{once:true})
   dialog(
     "Configurações",
     `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user || "")}"></label><label><input type="checkbox" id="mute" ${state.mute ? "checked" : ""}> Silenciar falas</label><label><input type="checkbox" id="sound" ${state.sound ? "checked" : ""}> Sons</label>
 <label><input type="checkbox" id="haptic" ${state.haptic ? "checked" : ""}> Vibração</label>${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
- ${weatherSettings()}<button class="green">Salvar ajustes</button><h2>Backup</h2>
+ ${waterSettings()}${weatherSettings()}<button class="green">Salvar ajustes</button><h2>Backup</h2>
  <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
  <button type="button" onclick="downloadBackup()">Exportar JSON</button>
  <button type="button" onclick="$('#file').click()">Importar JSON</button>
  <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,
     () => {
+if(!applyWater())return false
       if (state.place !== $("#place").value) state.slots[6] = null;
       state.place = $("#place").value;
       preview = null;
@@ -602,6 +606,7 @@ window.addEventListener("storage", (e) => {
 });
 let hour = new Date().getHours();
 function refresh() {
+if(today===day())waterTick()
   if (today !== day()) {
     today = selected = day();
     render();

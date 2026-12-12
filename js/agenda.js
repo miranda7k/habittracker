@@ -1,4 +1,4 @@
-const schema=5;
+const schema=6;
 const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const every = "0123456";
 const validDays = (d) =>
@@ -59,7 +59,7 @@ function migrate(s) {
   )
     throw Error();
   initGym(s);
-roomInit(s);initShop(s);s.schemaVersion=schema;
+roomInit(s);waterInit(s);initShop(s);s.schemaVersion=schema;
   return s;
 }
 function picker(days = every) {

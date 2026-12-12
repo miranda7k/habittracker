@@ -179,7 +179,7 @@ function initShop(s) {
 }
 function balance(s = state) {
   return (
-    gymTotal("coins", s) +
+    hydrationCount(s)*10+gymTotal("coins", s) +
     s.habits.reduce((a, h) => a + h.rewards.reduce((x, y) => x + y, 0), 0) -
     s.paid.reduce((x, y) => x + y, 0)
   );
