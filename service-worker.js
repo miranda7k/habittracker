@@ -1,21 +1,22 @@
 // Isola o cache de outros projetos publicados no mesmo domínio.
 const prefix = "morHabit-" + self.registration.scope + "-";
-const version = prefix + "9";
+const version = prefix + "12";
 const files = [
-"./js/treino.js",
-"./js/carinho.js",
-"./js/falas.js",
-"./js/loja.js",
-"./js/clima.js",
-"./js/ambientes.js",
-"./js/agenda.js",
+  "./js/treino.js",
+  "./js/carinho.js",
+  "./js/falas.js",
+  "./js/loja.js",
+  "./js/clima.js",
+  "./js/ambientes.js",
+  "./js/agenda.js",
   "./",
   "./index.html",
   "./app.js",
   "./styles.css",
   "./manifest.json",
   "./icons/deer.svg",
-"./icons/apple-touch-icon.png","./icons/maskable.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/maskable.png",
   "./icons/192.png",
   "./icons/512.png",
 ];
@@ -42,8 +43,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || !urls.includes(request.url)) return;
   event.respondWith(
     (async () => {
-      const cache = await caches.open(version); return await cache.match(request) || fetch(request);
+      const cache = await caches.open(version);
+      return (await cache.match(request)) || fetch(request);
     })(),
   );
 });
-self.addEventListener('message', e=>{if(e.data==='update')self.skipWaiting()})
+self.addEventListener("message", (e) => {
+  if (e.data === "update") self.skipWaiting();
+});

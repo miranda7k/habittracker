@@ -12,7 +12,9 @@ const date = (key) => new Date(key + "T12:00:00");
 const escapeText = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const paths = {
-  Treino:"M3 9V15M6 6V18M18 6V18M21 9V15M6 12H18",Hábitos:"M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",Hoje: "M3 11L12 3L21 11V21H15V14H9V21H3Z",
+  Treino: "M3 9V15M6 6V18M18 6V18M21 9V15M6 12H18",
+  Hábitos: "M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",
+  Hoje: "M3 11L12 3L21 11V21H15V14H9V21H3Z",
   Progresso: "M5 20V12M12 20V4M19 20V8",
   Lojinha:
     "M4 10V21H20V10M2 10L5 3H19L22 10Q20 15 16 11Q12 15 8 11Q4 15 2 10M9 5V2M15 5V2",
@@ -39,7 +41,9 @@ const habit = (title, type) => ({
   type,
   start: day(),
   end: null,
-  done: [],rewards:[],plans:[{from:day(),days:every,r:-1}],
+  done: [],
+  rewards: [],
+  plans: [{ from: day(), days: every, r: -1 }],
 });
 const key = "morHabit1";
 let state = {
@@ -54,24 +58,29 @@ let state = {
 };
 function warning() {
   $("#warning").textContent =
-    "Armazenamento indisponível. Exporte um backup antes de sair.";
+    "Falha ao salvar ou ler dados. Exporte um backup nos ajustes.";
 }
 let tab = 0,
   selected = day(),
   today = day(),
   timer;
-const active = (d) =>
-  state.habits.filter((h) => scheduled(h,d));
+const active = (d) => state.habits.filter((h) => scheduled(h, d));
 const finished = (d) => active(d).filter((h) => h.done.includes(d)).length;
 const total = () => state.habits.reduce((s, h) => s + h.done.length, 0);
-function persist() {if(locked){warning();return}
+function persist() {
+  if (locked) {
+    warning();
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(state));
   } catch {
     warning();
   }
 }
-function save(){persist();render();
+function save() {
+  persist();
+  render();
 }
 function toast(msg) {
   clearTimeout(timer);
@@ -79,32 +88,46 @@ function toast(msg) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 2600);
 }
 function page(i) {
-if(!reduced())$("#panel").animate([{opacity:.5,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:220})
-  preview=null;tab = i;if(tab===4)say("treino");
+  if (!reduced())
+    $("#panel").animate(
+      [
+        { opacity: 0.5, transform: "translateY(8px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 220 },
+    );
+  preview = null;
+  tab = i;
+  if (tab === 4) say("treino");
   selected = day();
   render();
+  if (innerWidth < 800) window.scrollTo(0, 0);
 }
 function render() {
-  $("nav").innerHTML = ["Hoje","Progresso","Lojinha","Hábitos","Treino"]
+  $("nav").innerHTML = [0, 3, 4, 1, 2]
     .map(
-      (t, i) =>
-        `<button class="${tab === i ? "on" : ""}" onclick="page(${i})">${icon(t)}${t}</button>`,
+      (i) =>
+        `<button aria-current="${tab === i ? "page" : "false"}" class="${tab === i ? "on" : ""}" onclick="page(${i})">${icon(["Hoje", "Progresso", "Lojinha", "Hábitos", "Treino"][i])}${["Hoje", "Stats", "Loja", "Hábitos", "Treino"][i]}</button>`,
     )
     .join("");
   $("#settings").innerHTML = icon("gear");
   $("#money").innerHTML = coin + balance();
+  document.body.dataset.tab = tab;
   profile();
-  $("#panel").innerHTML = [daily, progress, store,agenda,gym][tab]();
+  $("#panel").innerHTML = [daily, progress, store, agenda, gym][tab]();
 }
 function streak(h) {
-let n=0
-for(let i=h.done.includes(day())?0:1;day(-i)>=h.start;i++){
- const d=day(-i)
- if(!scheduled(h,d))continue
- if(!h.done.includes(d))break
- n++
+  if (!h.done.length) return 0;
+  const completed = new Set(h.done);
+  let n = 0;
+  for (let i = h.done.includes(day()) ? 0 : 1; day(-i) >= h.start; i++) {
+    const d = day(-i);
+    if (!scheduled(h, d)) continue;
+    if (!completed.has(d)) break;
+    n++;
+  }
+  return n;
 }
-return n}
 function daily() {
   const list = active(selected),
     n = finished(selected),
@@ -122,43 +145,75 @@ function daily() {
  <div class="row"><b>${n} de ${list.length} concluídos</b><b class="percent">${list.length ? Math.round((100 * n) / list.length) : 0}%</b></div>
  ${bar((n / list.length) * 100 || 0)}
  ${
-   grouped(list,(h) => {
-       const i = state.habits.indexOf(h),
-         done = h.done.includes(selected);
-       return `<article class="row ${done ? "done" : ""}">
+   grouped(list, (h) => {
+     const i = state.habits.indexOf(h),
+       done = h.done.includes(selected);
+     return `<article class="row ${done ? "done" : ""}">
  <button class="row title" onclick="editor(${i})"><i class="${h.type}">${icon(h.type)}</i>
- <span>${escapeText(h.title)}<small>${plan(h,selected).days===every?"Todos os dias":[...plan(h,selected).days].map(i=>weekdays[i]).join(", ")} ${streak(h) ? " · " + streak(h) + " 🔥" : ""}</small></span></button>
+ <span>${escapeText(h.title)}<small>${plan(h, selected).days === every ? "Todos os dias" : [...plan(h, selected).days].map((i) => weekdays[i]).join(", ")} ${streak(h) ? " · " + streak(h) + " 🔥" : ""}</small></span></button>
  <button aria-label="Concluir ${escapeText(h.title)}" aria-pressed="${done}" class="tick" onclick="toggle(${i})">${icon("check")}</button></article>`;
-     }) || "<p>Nenhum hábito neste dia.</p>"
+   }) || "<p>Nenhum hábito neste dia.</p>"
  }`;
 }
 function bar(value) {
   return `<div class="bar"><div style="width:${value}%"></div></div>`;
 }
 function toggle(i) {
+  if (today !== day()) {
+    refresh();
+    return;
+  }
   const h = state.habits[i],
     add = !h.done.includes(selected);
-const before=xpTotal();let reward=0
-if(add){
- h.done.push(selected)
- const r=plan(h,selected).r
- const complete=r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selected))
- reward=8+(complete?6:0)+(streak(h)>=7?3:0)
- h.rewards.push(reward)
-}else{
- const j=h.done.indexOf(selected)
- if(balance()<h.rewards[j])return toast('Devolva um item antes de remover essa conclusão.')
- h.done.splice(j,1);h.rewards.splice(j,1)
-}
+  const before = xpTotal();
+  let reward = 0;
+  if (add) {
+    h.done.push(selected);
+    const r = plan(h, selected).r;
+    const complete =
+      r >= 0 &&
+      active(selected).every(
+        (a) => plan(a, selected).r !== r || a.done.includes(selected),
+      );
+    // No máximo um bônus por rotina e data, mesmo após desmarcar outro hábito.
+    const alreadyPaid = state.habits.some(
+      (a) =>
+        plan(a, selected).r === r && a.rewards[a.done.indexOf(selected)] >= 14,
+    );
+    reward =
+      8 +
+      (complete && !alreadyPaid ? 6 : 0) +
+      (selected === day() && streak(h) >= 7 ? 3 : 0);
+    h.rewards.push(reward);
+  } else {
+    const j = h.done.indexOf(selected);
+    if (balance() < h.rewards[j])
+      return toast("Devolva um item antes de remover essa conclusão.");
+    h.done.splice(j, 1);
+    h.rewards.splice(j, 1);
+  }
   save();
   if (add) {
     react("jump");
-    const r=plan(h,selected).r
-if(r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selected))){
- say("rotina");react("wiggle")
-}
-else say(finished(selected)===active(selected).length?"zerou":streak(h)>=7?"longa":"feito")
-toast("+10 XP  •  +"+reward+" moedas");levelUp(before,xpTotal());
+    const r = plan(h, selected).r;
+    if (
+      r >= 0 &&
+      active(selected).every(
+        (a) => plan(a, selected).r !== r || a.done.includes(selected),
+      )
+    ) {
+      say("rotina");
+      react("wiggle");
+    } else
+      say(
+        finished(selected) === active(selected).length
+          ? "zerou"
+          : streak(h) >= 7
+            ? "longa"
+            : "feito",
+      );
+    toast("+10 XP  •  +" + reward + " moedas");
+    levelUp(before, xpTotal());
   }
 }
 function dialog(title, body, submit) {
@@ -178,21 +233,29 @@ function editor(i) {
     `<label>Nome do hábito<input id="title" required maxlength="60" value="${escapeText(h?.title || "")}" autofocus></label>
  <div class="choices">${types.map((t, j) => `<label><input type="radio" name="type" aria-label="${["Água", "Caminhada", "Livro", "Meditação", "Coração", "Energia", "Fruta"][j]}" value="${t}" ${(h?.type || types[0]) === t ? "checked" : ""}><i class="${t}">${icon(t)}</i></label>`).join("")}</div>
  ${picker(h?.plans.at(-1).days)}
-<label>Rotina<select id="group"><option value="-1">Avulso</option>${state.routines.map((r,j)=>`<option value="${j}" ${h?.plans.at(-1).r===j?'selected':''}>${escapeText(r.name)}</option>`).join('')}</select></label>
+<label>Rotina<select id="group"><option value="-1">Avulso</option>${state.routines.map((r, j) => `<option value="${j}" ${h?.plans.at(-1).r === j ? "selected" : ""}>${escapeText(r.name)}</option>`).join("")}</select></label>
 <button class="green">Salvar hábito</button>
  ${h ? '<button type="button" onclick="archive(' + i + ')">Arquivar</button>' : ""}`,
     () => {
       const title = $("#title").value.trim(),
         type = $("dialog :checked").value;
       if (!title) return false;
-      const days=readDays()
-if(!days)return false
-const item=h||habit(title,type)
-Object.assign(item,{title,type})
-const from=item.done.includes(day())&&!days.includes(date(day()).getDay())?day(1):day()
-item.plans=item.plans.filter(p=>p.from<from)
-item.plans.push({from,days,r:Number($('#group').value)})
-if(!h){state.habits.push(item);selected=day()}
+      const days = readDays();
+      if (!days) return false;
+      const item = h || habit(title, type);
+      Object.assign(item, { title, type });
+      const from =
+        item.done.includes(day()) && !days.includes(date(day()).getDay())
+          ? day(1)
+          : day();
+      item.plans = item.plans.filter((p) => p.from < from);
+      item.plans.push({ from, days, r: Number($("#group").value) });
+      if (!h) {
+        state.habits.push(item);
+        selected = day();
+        if (!scheduled(item, day()))
+          toast("Agendado! Veja os dias em Hábitos.");
+      }
       save();
     },
   );
@@ -255,7 +318,7 @@ function deer(stage, mood) {
     happy = mood === "Radiante";
   return `<svg viewBox="0 0 300 270" class="deer s${stage}">
  <defs>
- <radialGradient id="fur" cy=".26" r=".8"><stop stop-color="${worn(3)?.color||"#ffdaaa"}"/><stop offset=".7" stop-color="${worn(3)?.color||"#f7b779"}"/><stop offset="1" stop-color="${worn(3)?.color||"#de8959"}" stop-opacity="1"/></radialGradient>
+ <radialGradient id="fur" cy=".26" r=".8"><stop stop-color="${worn(3)?.color || "#ffdaaa"}"/><stop offset=".7" stop-color="${worn(3)?.color || "#f7b779"}"/><stop offset="1" stop-color="${worn(3)?.color || "#de8959"}" stop-opacity="1"/></radialGradient>
  <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#341d25"/><stop offset=".65" stop-color="#543235"/><stop offset="1" stop-color="#aa6543"/></linearGradient>
  <radialGradient id="pink"><stop stop-color="#ff8884"/><stop offset="1" stop-color="#ff9185" stop-opacity="0"/></radialGradient>
  </defs>
@@ -292,7 +355,7 @@ function deer(stage, mood) {
  ${happy || stage === 3 ? mirror(() => shine) : ""}
  ${closed ? '<text x="205" y="48" fill="#6379aa" font-size="28" font-weight="bold">zZz</text>' : ""}
  <ellipse class="yawn" cx="150" cy="170" rx="10" ry="12" fill="#814544"/></g>
-<g class="sniff">${flower(134,182,1.7,"#ff8fab")}</g>
+<g class="sniff">${flower(134, 182, 1.7, "#ff8fab")}</g>
 <ellipse class="paw" fill="url(#fur)" cx="84" cy="176" rx="16" ry="24"/>
 ${climateArt()}${outfit()}</g></svg>`;
 }
@@ -304,11 +367,13 @@ function profile() {
   const hour = new Date().getHours();
   const last = state.habits
     .flatMap((h) => h.done)
+    .concat(sessions().flatMap((l) => l.rows.map((r) => r.date)))
     .reduce((a, b) => (a > b ? a : b), state.start);
-  let missed=0
- for(let i=1;day(-i)>last&&missed<10;i++)if(active(day(-i)).length)missed++
- const mood =
-    hour >= 22 
+  let missed = 0;
+  for (let i = 1; day(-i) > last && missed < 10; i++)
+    if (active(day(-i)).length) missed++;
+  const mood =
+    hour >= 22
       ? "Dormindo"
       : fraction === 1
         ? "Radiante"
@@ -319,14 +384,16 @@ function profile() {
             : "Neutro";
   const xp = xpTotal(),
     stage = Math.min(3, Math.floor(xp / 200));
-chat(mood,stage,hour);scene(hour);$("#scene").dataset.pose=tab===4?gymPose():"";
+  chat(mood, stage, hour);
+  scene(hour);
+  $("#scene").dataset.pose = tab === 4 ? gymPose() : "";
   $("#pet").innerHTML = deer(stage, mood);
   $("#profile").innerHTML =
     (state.name
       ? `<div class="row"><h2>${escapeText(state.name)}</h2><b class="badge">Nv. ${1 + Math.floor(xp / 100)}</b><small>${mood}</small></div>`
       : `<form id="naming" class="row"><input aria-label="Nome do cervinho" placeholder="Nome do cervinho" maxlength="18" required><button class="green">Dar nome</button></form>`) +
     `<div class="row xp"><span>${["Filhotinho", "Jovem", "Adulto", "Mágico"][stage]}</span>${bar(xp % 100)}${xp % 100}/100 XP</div>
- <div class="stats">${["heart", "bolt", "apple"].map((t, i) => `<div class="${t}">${icon(t)}${["Felicidade", "Energia", "Fome"][i]}${bar(Math.min(100, Math.max(25, [65, 72, 58][i] - missed * 7) + fraction * 45+(i<2?Math.min(20,gymTotal("xp",state,day())):0)+(i===0?boost():0)))}</div>`).join("")}</div>`;
+ <div class="stats">${["heart", "bolt", "apple"].map((t, i) => `<div class="${t}">${icon(t)}${["Felicidade", "Energia", "Fome"][i]}${bar(Math.min(100, Math.max(25, [65, 72, 58][i] - missed * 7) + fraction * 45 + (i < 2 ? Math.min(20, gymTotal("xp", state, day())) : 0) + (i === 0 ? boost() : 0)))}</div>`).join("")}</div>`;
   if ($("#naming input")) $("#naming input").value = pendingName;
   if ($("#naming"))
     $("#naming").onsubmit = (e) => {
@@ -334,6 +401,10 @@ chat(mood,stage,hour);scene(hour);$("#scene").dataset.pose=tab===4?gymPose():"";
       const name = $("#naming input").value.trim();
       if (name) {
         state.name = name;
+        dialog(
+          "Que bom ter você!",
+          `<p>Em Hábitos, crie rotinas e escolha os dias de cada hábito.</p><p>Em Treino, monte sua ficha e marque as séries para ganhar moedas.</p><p>Toque na engrenagem para mudar de cenário e configurar o clima.</p><button class="green">Vamos lá!</button>`,
+        );
         save();
         petMe();
       }
@@ -342,8 +413,9 @@ chat(mood,stage,hour);scene(hour);$("#scene").dataset.pose=tab===4?gymPose():"";
 function react(action) {
   const pet = $("#pet");
   pet.className = "";
-  pet.getAnimations().forEach(a=>a.cancel());
-  pet.className = action;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => (pet.className = action)),
+  );
 }
 function petMe() {
   react("wiggle");
@@ -388,7 +460,7 @@ const goods = [
   { name: "Lavanda", price: 10, color: "#d8caf8" },
   { name: "Céu azul", price: 10, color: "#b0dcff" },
 ];
-catalog()
+catalog();
 function progress() {
   return `<h1>Progresso</h1><p>${total()} conclusões · ${xpTotal()} XP</p>
  ${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
@@ -440,16 +512,24 @@ function validate(s) {
 function settingsPanel() {
   dialog(
     "Configurações",
-    `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user||'')}"></label><label><input type="checkbox" id="mute" ${state.mute?'checked':''}> Silenciar falas</label><label><input type="checkbox" id="sound" ${state.sound?'checked':''}> Sons</label>
-<label><input type="checkbox" id="haptic" ${state.haptic?'checked':''}> Vibração</label>${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
+    `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user || "")}"></label><label><input type="checkbox" id="mute" ${state.mute ? "checked" : ""}> Silenciar falas</label><label><input type="checkbox" id="sound" ${state.sound ? "checked" : ""}> Sons</label>
+<label><input type="checkbox" id="haptic" ${state.haptic ? "checked" : ""}> Vibração</label>${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
  ${weatherSettings()}<button class="green">Salvar ajustes</button><h2>Backup</h2>
  <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
  <button type="button" onclick="downloadBackup()">Exportar JSON</button>
  <button type="button" onclick="$('#file').click()">Importar JSON</button>
  <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,
     () => {
-state.place=$("#place").value;
-state.user=$("#user").value.trim();state.mute=$("#mute").checked;lastTalk=0;state.sound=$("#sound").checked;state.haptic=$("#haptic").checked;soundReady();applyWeather()
+      if (state.place !== $("#place").value) state.slots[6] = null;
+      state.place = $("#place").value;
+      preview = null;
+      state.user = $("#user").value.trim();
+      state.mute = $("#mute").checked;
+      lastTalk = 0;
+      state.sound = $("#sound").checked;
+      state.haptic = $("#haptic").checked;
+      soundReady();
+      applyWeather();
       state.name = $("#rename").value.trim();
       save();
     },
@@ -458,7 +538,9 @@ state.user=$("#user").value.trim();state.mute=$("#mute").checked;lastTalk=0;stat
 function downloadBackup() {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(state)], { type: "application/json" }),
+    new Blob([locked && originalRaw ? originalRaw : JSON.stringify(state)], {
+      type: "application/json",
+    }),
   );
   link.download = "morHabit-" + day() + ".json";
   link.click();
@@ -469,7 +551,14 @@ async function restore(input) {
   try {
     const next = validate(JSON.parse(await input.files[0].text()));
     if (confirm("Substituir todos os dados por este backup?")) {
-      graphId=0;historyDate="";lastTalk=0;preview=null;state = next;locked=false;$("#warning").textContent="";
+      localStorage.setItem(key, JSON.stringify(next));
+      graphId = 0;
+      historyDate = "";
+      lastTalk = 0;
+      preview = null;
+      state = next;
+      locked = false;
+      $("#warning").textContent = "";
       tab = 0;
       selected = day();
       save();
@@ -477,19 +566,40 @@ async function restore(input) {
       toast("Backup restaurado");
     }
   } catch {
-    alert("Backup inválido. Verifique o arquivo.");
+    alert("Não foi possível restaurar. Verifique o arquivo e o espaço livre.");
   }
   input.value = "";
 }
-let locked=false
+let locked = false,
+  originalRaw;
+// Uma falha de leitura nunca deve substituir os dados existentes.
+state = validate(state);
 try {
- const raw=localStorage.getItem(key)
- const input=raw?JSON.parse(raw):state
- if(raw&&!input.schemaVersion)localStorage.setItem(key+'.original',raw)
- state=validate(input)
- localStorage.setItem(key,JSON.stringify(state))
-} catch {locked=true;warning()}
-installTouch();render();
+  const raw = (originalRaw = localStorage.getItem(key));
+  const input = raw ? JSON.parse(raw) : state;
+  if (raw && !input.schemaVersion && !localStorage.getItem(key + ".original"))
+    localStorage.setItem(key + ".original", raw);
+  state = validate(input);
+  localStorage.setItem(key, JSON.stringify(state));
+} catch {
+  locked = true;
+  warning();
+}
+installTouch();
+render();
+window.addEventListener("storage", (e) => {
+  if (e.key !== key || !e.newValue || locked) return;
+  try {
+    const next = validate(JSON.parse(e.newValue));
+    if ($("dialog").open) $("dialog").close();
+    state = next;
+    preview = null;
+    graphId = 0;
+    render();
+  } catch {
+    warning();
+  }
+});
 let hour = new Date().getHours();
 function refresh() {
   if (today !== day()) {
@@ -511,26 +621,29 @@ if (location.protocol !== "file:") {
 if (location.protocol !== "file:" && "serviceWorker" in navigator) {
   navigator.serviceWorker
     .register("./service-worker.js")
-.then(watchUpdate)
+    .then(watchUpdate)
     .catch(() => toast("Modo offline indisponível"));
 }
-function watchUpdate(reg){
- if(!navigator.serviceWorker.controller)return
- navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload())
- const offer=()=>{
- if(!reg.waiting||$('#update'))return
- const button=document.createElement('button')
- button.id='update'
- button.className='green'
- button.textContent='Tem novidade! Toque para atualizar'
- button.onclick=()=>reg.waiting?.postMessage('update')
- document.body.append(button)
- }
- offer()
- const watch=()=>reg.installing?.addEventListener('statechange',offer)
- watch()
- reg.onupdatefound=watch
+function watchUpdate(reg) {
+  let controlled = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (controlled) location.reload();
+    controlled = true;
+  });
+  const offer = () => {
+    if (!reg.waiting || $("#update")) return;
+    const button = document.createElement("button");
+    button.id = "update";
+    button.className = "green";
+    button.textContent = "Tem novidade! Toque para atualizar";
+    button.onclick = () => reg.waiting?.postMessage("update");
+    document.body.append(button);
+  };
+  offer();
+  const watch = () => reg.installing?.addEventListener("statechange", offer);
+  watch();
+  reg.onupdatefound = watch;
 }
-updateWeather()
-setInterval(updateWeather,300000)
-window.addEventListener('online',updateWeather)
+updateWeather();
+setInterval(updateWeather, 300000);
+window.addEventListener("online", updateWeather);

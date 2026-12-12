@@ -1,18 +1,22 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#347657" />
-  <title>morHabit • Meu jardim</title>
-  <link rel="icon" href="./icons/deer.svg" />
-  <link rel="stylesheet" href="./styles.css" />
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"></head>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#347657" />
+    <title>morHabit • Meu jardim</title>
+    <link rel="icon" href="./icons/deer.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  </head>
   <body>
     <header>
       <div class="row wrap">
         <strong><img src="./icons/deer.svg" alt="" />morHabit</strong>
-        <nav></nav>
+        <nav aria-label="Principal"></nav>
         <button id="money" onclick="page(2)"></button>
         <button
           id="settings"
@@ -24,8 +28,8 @@
     <main class="wrap">
       <section id="garden">
         <div id="scene">
-<div id="back"></div>
-<button hidden id="weather" onclick="settingsPanel()"></button>
+          <div id="back"></div>
+          <button hidden id="weather" onclick="settingsPanel()"></button>
           <div id="speech"></div>
           <button
             id="pet"
@@ -35,18 +39,18 @@
         </div>
         <div id="profile"></div>
       </section>
-      <section id="panel"></section>
+      <section aria-label="Conteúdo" id="panel"></section>
     </main>
     <dialog><form></form></dialog>
     <div id="toast" role="status"></div>
     <div id="warning" role="alert"></div>
-<script src="./js/agenda.js"></script>
-<script src="./js/ambientes.js"></script>
-<script src="./js/clima.js"></script>
-<script src="./js/loja.js"></script>
-<script src="./js/falas.js"></script>
-<script src="./js/carinho.js"></script>
-<script src="./js/treino.js"></script>
+    <script src="./js/agenda.js"></script>
+    <script src="./js/ambientes.js"></script>
+    <script src="./js/clima.js"></script>
+    <script src="./js/loja.js"></script>
+    <script src="./js/falas.js"></script>
+    <script src="./js/carinho.js"></script>
+    <script src="./js/treino.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
