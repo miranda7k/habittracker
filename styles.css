@@ -697,3 +697,6 @@ dialog input[type=checkbox]{width:24px;margin:0;vertical-align:middle;accent-col
 @keyframes party{from{transform:translateY(-40px)}to{transform:translateY(375px) rotate(270deg);opacity:0}}
 .spark{animation:twinkle 1.7s infinite alternate}
 @keyframes twinkle{to{opacity:.25}}
+#speech{top:auto;bottom:3%;text-align:center;white-space:normal;max-width:68%;width:max-content;overflow-wrap:anywhere;padding:9px 13px}
+#speech:after{bottom:99%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-bottom:14px solid white}
+#pet{bottom:12%}

@@ -154,8 +154,9 @@ if(add){
     react("jump");
     const r=plan(h,selected).r
 if(r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selected))){
- $("#speech").textContent="Rotina completa! ♡";react("wiggle")
+ say("rotina");react("wiggle")
 }
+else say(finished(selected)===active(selected).length?"zerou":streak(h)>=7?"longa":"feito")
 toast("+10 XP  •  +"+reward+" moedas");
   }
 }
@@ -314,21 +315,7 @@ function profile() {
             : "Neutro";
   const xp = total() * 10,
     stage = Math.min(3, Math.floor(xp / 200));
-  const words = {
-    Dormindo: "Bons sonhos…",
-    Radiante: "Conseguimos! Que alegria!",
-    Feliz: "Já estamos quase lá!",
-    Tristinho: "Senti sua falta! ♡",
-    Neutro: n
-      ? "Um passinho de cada vez!"
-      : hour < 12
-        ? "Bom dia! Vamos juntos?"
-        : "Vamos crescer juntos?",
-  };
-  $("#speech").textContent = state.name
-    ? (wet()?"Vamos pular nas poças?":words[mood])
-    : "Oi! Qual vai ser meu nome?";
-  scene(hour);
+chat(mood,stage,hour);scene(hour);
   $("#pet").innerHTML = deer(stage, mood);
   $("#profile").innerHTML =
     (state.name
@@ -356,7 +343,7 @@ function react(action) {
 }
 function petMe() {
   react("wiggle");
-  $("#speech").textContent = "Amo esse carinho! ♡";
+  say("toque");
 }
 
 // O saldo é derivado do histórico para evitar ganhos duplicados.
@@ -449,7 +436,7 @@ function validate(s) {
 function settingsPanel() {
   dialog(
     "Configurações",
-    `${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
+    `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user||'')}"></label><label><input type="checkbox" id="mute" ${state.mute?'checked':''}> Silenciar falas</label>${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
  ${weatherSettings()}<button class="green">Salvar ajustes</button><h2>Backup</h2>
  <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
  <button type="button" onclick="downloadBackup()">Exportar JSON</button>
@@ -457,7 +444,7 @@ function settingsPanel() {
  <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,
     () => {
 state.place=$("#place").value;
-applyWeather()
+state.user=$("#user").value.trim();state.mute=$("#mute").checked;lastTalk=0;applyWeather()
       state.name = $("#rename").value.trim();
       save();
     },
@@ -477,7 +464,7 @@ async function restore(input) {
   try {
     const next = validate(JSON.parse(await input.files[0].text()));
     if (confirm("Substituir todos os dados por este backup?")) {
-      preview=null;state = next;locked=false;$("#warning").textContent="";
+      lastTalk=0;preview=null;state = next;locked=false;$("#warning").textContent="";
       tab = 0;
       selected = day();
       save();

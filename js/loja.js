@@ -83,7 +83,7 @@ function buy(i){
  state.slots[g.slot]=state.slots[g.slot]===i?null:i
  save()
  $('#garden').scrollIntoView({block:'nearest'})
- if(purchase){react('jump');confetti();$('#speech').textContent='Que charme! ♡'}
+ if(purchase){react('jump');confetti();say("loja")}
 }
 function refund(i){
  const j=state.items.indexOf(i)
