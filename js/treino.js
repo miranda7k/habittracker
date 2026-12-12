@@ -88,7 +88,8 @@ const gymTotal = (field, s = state, d) =>
       sum + l.rows.reduce((n, r) => n + (!d || r.date === d ? r[field] : 0), 0),
     0,
   );
-const xpTotal = () => total() * 10 + gymTotal("xp")+hydrationCount(state)*10;
+const xpTotal = () =>
+  total() * 10 + gymTotal("xp") + hydrationCount(state) * 10;
 const duration = (ms) =>
   [Math.floor(ms / 60000), Math.floor(ms / 1000) % 60]
     .map((v) => String(v).padStart(2, "0"))

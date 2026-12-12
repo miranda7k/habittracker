@@ -29,7 +29,8 @@ let weatherTask;
 async function updateWeather() {
   const target = state.location;
   if (
-    document.hidden || state.noWeather ||
+    document.hidden ||
+    state.noWeather ||
     weatherTask === target ||
     !navigator.onLine ||
     Date.now() - state.weather?.at < 1800000
@@ -55,7 +56,7 @@ async function updateWeather() {
     scene(new Date().getHours());
     if (!touching && !$("#naming") && !$("dialog").open) profile();
   } catch {
-    $("#weather").title="Sem conexão com o clima. Mantendo o último boletim.";
+    $("#weather").title = "Sem conexão com o clima. Mantendo o último boletim.";
   } finally {
     if (weatherTask === target) weatherTask = null;
   }
@@ -114,7 +115,9 @@ const sweat = '<path fill="#84dafb" d="M236 94q-19 29 0 29q19 0 0 -29"/>';
 function climateArt() {
   if (tab === 4 || indoors() || !weatherKind()) return "";
   return (
-    (wet() && !worn(4) ? umbrella : "") +
+    (wet() && !worn(4)
+      ? '<g transform="translate(130 72) scale(.59)">' + umbrella + "</g>"
+      : "") +
     (state.weather.temp >= 30
       ? sweat
       : state.weather.temp < 16 && !worn(2)
@@ -122,7 +125,9 @@ function climateArt() {
         : "")
   );
 }
-let targetCity, results;
+let targetCity,
+  results,
+  cityRequest = 0;
 function weatherSettings() {
   targetCity = state.location;
   return `<h2>Clima</h2><label><input id="off" type="checkbox" ${state.noWeather ? "checked" : ""}> Desligar clima</label>
@@ -138,11 +143,15 @@ function pickCity(c) {
 }
 function locate() {
   const box = $("#cities");
-  const fail = () => (box.textContent = "Tudo bem! Busque sua cidade abaixo.");
+  const request = ++cityRequest;
+  const fail = () => {
+    if (request === cityRequest)
+      box.textContent = "Tudo bem! Busque sua cidade abaixo.";
+  };
   if (!navigator.geolocation) return fail();
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
-      if (box.isConnected)
+      if (request === cityRequest && box.isConnected)
         pickCity(
           locationData("Perto de mim", coords.latitude, coords.longitude),
         );
@@ -153,6 +162,7 @@ function locate() {
 }
 async function searchCity() {
   const box = $("#cities");
+  const request = ++cityRequest;
   box.textContent = "Buscando…";
   try {
     const req = await fetch(
@@ -161,7 +171,7 @@ async function searchCity() {
       { signal: AbortSignal.timeout(9000) },
     );
     const data = await req.json();
-    if (!box.isConnected) return;
+    if (request !== cityRequest || !box.isConnected) return;
     results = data.results.map((r) =>
       locationData(
         [r.name, r.admin1, r.country].filter(Boolean).join(", "),
@@ -177,7 +187,8 @@ async function searchCity() {
         )
         .join("") || "Sem resultados";
   } catch {
-    box.textContent = "Cidade não encontrada ou sem conexão.";
+    if (request === cityRequest)
+      box.textContent = "Cidade não encontrada ou sem conexão.";
   }
 }
 function applyWeather() {

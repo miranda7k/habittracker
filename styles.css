@@ -1228,50 +1228,239 @@ dialog:has(.pick) {
   outline-offset: 1px;
 }
 /* A moldura segue a proporção do desenho em todas as abas. */
-body #garden #scene{height:auto;aspect-ratio:500/360;isolation:isolate}
-#back{overflow:hidden;pointer-events:none}
-.land{inset:0;display:block}
-.mid,.front{transform-origin:center}
-#scene:hover .mid{transform:scale(1.018) translateX(2px)}
-#scene:hover .front{transform:scale(1.024) translateX(-3px)}
-button{touch-action:manipulation}
-button:disabled{cursor:not-allowed;opacity:.58}
-body{color-scheme:light}
-main.wrap{padding-bottom:calc(125px + env(safe-area-inset-bottom))}
-dialog{overflow:auto;overscroll-behavior:contain;scroll-padding-block:60px}
-input,select{scroll-margin-block:65px}
-body:has(dialog[open]){overflow:hidden}
-#scene .confetti{pointer-events:none}
-#scene .land{animation:none}
-@media(max-width:799px){
-body:is([data-tab="4"],[data-tab="2"]) #garden{position:relative}
+body #garden #scene {
+  height: auto;
+  aspect-ratio: 500/360;
+  isolation: isolate;
 }
-@media(prefers-reduced-motion:reduce){#scene:hover .mid,#scene:hover .front{transform:none}}
-#homeRoom{background:#e2f2e5;color:var(--green);padding:6px}
-#furniture{position:absolute;inset:0;pointer-events:none}
-#furniture button{position:absolute;width:20%;height:25%;padding:0;opacity:1;touch-action:none}
-#furniture svg{width:100%;height:100%;pointer-events:none}
-#furniture.editing{z-index:3;background:linear-gradient(to right,#fff9 1px,transparent 1px) 0 0/20% 100%,linear-gradient(#fff9 1px,transparent 1px) 0 0/100% 25%}
-.editing button{pointer-events:auto;outline:1px dashed #376243}
-#scene:has(.editing) :is(#weather,#speech,#pet){visibility:hidden}
-#pet[data-room]:not([data-room=""]){left:var(--rx,50%);top:var(--ry,52%);width:44%;height:59%;translate:-50% -50%}
-#pet:is([data-room="Caminha"],[data-room="Sofá"]){scale:.78 .68}
-#pet[data-room="Aquário"] .head{transform:rotate(12deg)}
-#pet[data-room="Bola de pelúcia"] svg{animation:jump 2s infinite}
-@media(max-width:450px){header .wrap{gap:3px}strong{font-size:18px}strong img{width:34px}#money{padding:6px;font-size:13px;gap:3px}}
-@media(min-width:800px) and (max-width:1120px){nav button{flex-direction:column;font-size:12px;padding:8px 5px}}
-.waterCard{background:#f2faff;border-color:#d3ecf7;padding:11px 14px 3px}
-.waterCard svg[aria-hidden]{width:45px;height:61px;stroke:none}
-.waterCard .green{background:#286886}
-.waterCard small{margin-top:3px;color:#466576}
-.waterCard .row{gap:5px}
-.waterCard .row>div{flex:1}
-.waterCard button{padding:9px}
-summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--green);font-weight:bold}
-dialog details{margin:8px 0;border-block:1px solid var(--edge)}
-#pet[data-thirst=yes] .head{transform:translateY(5px) rotate(-6deg)}
-#pet[data-thirst=yes] .ear{animation:none;transform:rotate(-20deg)}
-.firework{animation:burst 2.8s ease-out infinite;transform-origin:0 0}
-@keyframes burst{0%{transform:scale(.05);opacity:0}30%{opacity:1}80%,100%{transform:scale(1.25);opacity:0}}
-#countdown{position:absolute;top:7px;right:8px;font-size:12px;font-weight:bold;color:#71483b;background:#fff6dc;padding:7px;border-radius:20px;pointer-events:none}
-.product small{max-width:165px}
+#back {
+  overflow: hidden;
+  pointer-events: none;
+}
+.land {
+  inset: 0;
+  display: block;
+}
+.mid,
+.front {
+  transform-origin: center;
+}
+#scene:hover .mid {
+  transform: scale(1.018) translateX(2px);
+}
+#scene:hover .front {
+  transform: scale(1.024) translateX(-3px);
+}
+button {
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+body {
+  color-scheme: light;
+}
+main.wrap {
+  padding-bottom: calc(125px + env(safe-area-inset-bottom));
+}
+dialog {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 60px;
+}
+input,
+select {
+  scroll-margin-block: 65px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+#scene .confetti {
+  pointer-events: none;
+}
+#scene .land {
+  animation: none;
+}
+@media (max-width: 799px) {
+  body:is([data-tab="4"], [data-tab="2"]) #garden {
+    position: relative;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene:hover .mid,
+  #scene:hover .front {
+    transform: none;
+  }
+}
+#homeRoom {
+  background: #e2f2e5;
+  color: var(--green);
+  padding: 6px;
+}
+#furniture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#furniture button {
+  position: absolute;
+  width: 20%;
+  height: 25%;
+  padding: 0;
+  opacity: 1;
+  touch-action: none;
+}
+#furniture svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#furniture.editing {
+  z-index: 3;
+  background:
+    linear-gradient(to right, #fff9 1px, transparent 1px) 0 0/20% 100%,
+    linear-gradient(#fff9 1px, transparent 1px) 0 0/100% 25%;
+}
+.editing button {
+  pointer-events: auto;
+  outline: 1px dashed #376243;
+}
+#scene:has(.editing) :is(#weather, #speech, #pet) {
+  visibility: hidden;
+}
+#pet[data-room]:not([data-room=""]) {
+  left: var(--rx, 50%);
+  top: var(--ry, 52%);
+  width: 44%;
+  height: 59%;
+  translate: -50% -50%;
+}
+#pet:is([data-room="Caminha"], [data-room="Sofá"]) {
+  scale: 0.78 0.68;
+}
+#pet[data-room="Aquário"] .head {
+  transform: rotate(12deg);
+}
+#pet[data-room="Bola de pelúcia"] svg {
+  animation: jump 2s infinite;
+}
+@media (max-width: 450px) {
+  header .wrap {
+    gap: 3px;
+  }
+  strong {
+    font-size: 18px;
+  }
+  strong img {
+    width: 34px;
+  }
+  #money {
+    padding: 6px;
+    font-size: 13px;
+    gap: 3px;
+  }
+}
+@media (min-width: 800px) and (max-width: 1120px) {
+  nav button {
+    flex-direction: column;
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+}
+.waterCard {
+  background: #f2faff;
+  border-color: #d3ecf7;
+  padding: 11px 14px 3px;
+}
+.waterCard svg[aria-hidden] {
+  width: 45px;
+  height: 61px;
+  stroke: none;
+}
+.waterCard .green {
+  background: #286886;
+}
+.waterCard small {
+  margin-top: 3px;
+  color: #466576;
+}
+.waterCard .row {
+  gap: 5px;
+}
+.waterCard .row > div {
+  flex: 1;
+}
+.waterCard button {
+  padding: 9px;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--green);
+  font-weight: bold;
+}
+dialog details {
+  margin: 8px 0;
+  border-block: 1px solid var(--edge);
+}
+#pet[data-thirst="yes"] .head {
+  transform: translateY(5px) rotate(-6deg);
+}
+#pet[data-thirst="yes"] .ear {
+  animation: none;
+  transform: rotate(-20deg);
+}
+.firework {
+  animation: burst 2.8s ease-out infinite;
+  transform-origin: 0 0;
+}
+@keyframes burst {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+#countdown {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #71483b;
+  background: #fff6dc;
+  padding: 7px;
+  border-radius: 20px;
+  pointer-events: none;
+}
+.product small {
+  max-width: 165px;
+}
+#pet,
+#furniture button {
+  transition: none;
+}
+#furniture button:focus-visible {
+  outline: 3px solid #25577a;
+}
+#furniture.editing ~ #countdown {
+  display: none;
+}
+#scene #pet[data-room="Caminha"] .head {
+  transform: rotate(12deg);
+}
+#scene #pet[data-room="Sofá"] .breath {
+  transform: scaleY(0.8);
+}
+#scene #pet[data-room="Bola de pelúcia"] svg {
+  animation: jump 2.2s infinite;
+}

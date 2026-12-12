@@ -149,7 +149,6 @@ function catalog() {
   add(6, "Quarto lunar", 1200, "", "#ada4ed");
 }
 function initShop(s) {
-  if (s.schemaVersion === 4 && !Array.isArray(s.logs)) throw Error();
   if (s.schemaVersion === 2) {
     s.paid = s.items.map((i) => oldPrices[i]);
     s.slots = slots.map(
@@ -159,7 +158,8 @@ function initShop(s) {
     s.schemaVersion = 3;
   }
   if (
-    s.schemaVersion<3||s.schemaVersion>schema ||
+    s.schemaVersion < 3 ||
+    s.schemaVersion > schema ||
     s.paid.length !== s.items.length ||
     !s.paid.every((v, j) =>
       [oldPrices[s.items[j]], goods[s.items[j]].price].includes(v),
@@ -179,7 +179,8 @@ function initShop(s) {
 }
 function balance(s = state) {
   return (
-    hydrationCount(s)*10+gymTotal("coins", s) +
+    hydrationCount(s) * 10 +
+    gymTotal("coins", s) +
     s.habits.reduce((a, h) => a + h.rewards.reduce((x, y) => x + y, 0), 0) -
     s.paid.reduce((x, y) => x + y, 0)
   );
@@ -188,13 +189,26 @@ const chosen = (j) => (goods[preview]?.slot === j ? preview : state.slots[j]);
 const worn = (j) => goods[chosen(j)];
 function outfit() {
   if (tab === 4) return gymArt();
-  return [3, 2, 1, 0, 4].map((j) => worn(j)?.art || "").join("");
+  // Pelagem → corpo → rosto → cabeça → mão. Afaste o guarda-chuva dos chapéus.
+  return [3, 2, 1, 0, 4]
+    .map((j) => {
+      const item = worn(j);
+      if (!item?.art) return "";
+      const transform =
+        j === 4 && item.name === "Guarda-chuva"
+          ? "translate(130 72) scale(.59)"
+          : j === 1
+            ? "translate(0 4)"
+            : "";
+      return `<g data-layer="${j}" transform="${transform}">${item.art}</g>`;
+    })
+    .join("");
 }
 function store() {
   const wallet = balance();
-  return `<h1>Lojinha</h1><p>Experimente antes de comprar. Combine uma peça por categoria.</p>
+  return `<h1>Lojinha</h1><p>Experimente antes de comprar. Combine uma peça por categoria. Móveis ficam na casinha.</p>
  <div class="tabs">${slots
-   .concat("Móveis","Guarda-roupa","Coleções")
+   .concat("Móveis", "Guarda-roupa", "Coleções")
    .map(
      (s, i) =>
        `<button aria-pressed="${shopTab === i}" data-shop="category" data-id="${i}">${s}</button>`,
@@ -206,14 +220,24 @@ function store() {
      .map(({ slot, name, price }, i) => {
        const index = state.items.indexOf(i),
          owned = index >= 0,
-         using = slot===7?state.room.layout.some(v=>v.id===i):state.slots[slot]===i;
-       if(shopTab===9?goods[i].season===undefined||!seasonOpen(goods[i].season):shopTab===8?!owned:shopTab!==slot||!owned&&!available(goods[i])) return "";
+         using =
+           slot === 7
+             ? state.room.layout.some((v) => v.id === i)
+             : state.slots[slot] === i;
+       if (
+         shopTab === 9
+           ? goods[i].season === undefined || !seasonOpen(goods[i].season)
+           : shopTab === 8
+             ? !owned
+             : shopTab !== slot || (!owned && !available(goods[i]))
+       )
+         return "";
        const rarity =
          price >= 3000 ? 3 : price >= 800 ? 2 : price >= 200 ? 1 : 0;
        return `<article class="row product" style="border-left:5px solid ${["#88c798", "#6bb4ee", "#bc86df", "#ffc348"][rarity]}">
- <button data-shop="tryOn" data-id="${i}"><span>${name}${goods[i].season!==undefined?`<small>${seasons[goods[i].season][0]} · ${goods[i].gift?"Presente":"Edição limitada"}</small>`:""}<small>${["Comum", "Raro", "Épico", "Lendário"][rarity]} · ${preview === i ? "Cancelar prévia" : "Provar"}</small></span></button>
+ <button data-shop="tryOn" data-id="${i}"><span>${name}${goods[i].season !== undefined ? `<small>${seasons[goods[i].season][0]} · ${goods[i].gift ? "Presente" : "Edição limitada"}</small>` : ""}<small>${["Comum", "Raro", "Épico", "Lendário"][rarity]} · ${preview === i ? "Cancelar prévia" : "Provar"}</small></span></button>
  ${owned && !goods[i].gift ? `<button data-shop="refund" data-id="${i}">Devolver</button>` : ""}
- <button class="green" data-shop="${owned || preview === i ? "buy" : "tryOn"}" data-id="${i}" ${!owned && preview === i && wallet < price ? "disabled" : ""}>${owned ? (slot===7?"Decorar":using ? "Tirar" : "Usar") : (preview === i ? "Comprar " : "") + coin + price}</button></article>`;
+ <button class="green" data-shop="${owned || preview === i ? "buy" : "tryOn"}" data-id="${i}" ${!owned && preview === i && wallet < price ? "disabled" : ""}>${owned ? (slot === 7 ? "Decorar" : using ? "Tirar" : "Usar") : (preview === i ? "Comprar " : "") + coin + price}</button></article>`;
      })
      .join("") || "<p>Suas compras vão aparecer aqui.</p>"
  }`;
@@ -221,55 +245,106 @@ function store() {
 function tryOn(i) {
   preview = preview === i ? null : i;
   render();
-  if (preview !== null) $("#garden").scrollIntoView({ block: "nearest" });
+  if (preview !== null) {
+    $("#garden").scrollIntoView({ block: "nearest" });
+  }
 }
-let blockUntil=0,celebration
+let blockUntil = 0,
+  celebration;
 // Um único listener inclusive após a lista ser recriada.
-document.querySelector("#panel").addEventListener("click",event=>{
- const button=event.target.closest("[data-shop]")
- if(!button||button.disabled||tab!==2)return
- const i=Number(button.dataset.id),action=button.dataset.shop
- if(performance.now()<blockUntil)return
- if(action==="category"){shopTab=i;preview=null;render();return}
- if(action==="reset"){const copy=structuredClone(state);copy.slots[3]=null;commitShop(copy);return}
- if(!goods[i])return
- try{
- if(action==="tryOn")tryOn(i)
- if(action==="buy")buy(i)
- if(action==="refund")refund(i)
- }finally{blockUntil=performance.now()+380}
-})
-function commitShop(copy){
- if(balance(copy)<0||!persist(copy))return false
- clearTimeout(celebration)
- state=copy;preview=null;render();return true
+document.querySelector("#panel").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-shop]");
+  if (!button || button.disabled || tab !== 2) return;
+  const i = Number(button.dataset.id),
+    action = button.dataset.shop;
+  if (performance.now() < blockUntil) return;
+  if (action === "category") {
+    shopTab = i;
+    preview = null;
+    render();
+    return;
+  }
+  if (action === "reset") {
+    const copy = structuredClone(state);
+    copy.slots[3] = null;
+    commitShop(copy);
+    return;
+  }
+  if (!goods[i]) return;
+  try {
+    if (action === "tryOn") tryOn(i);
+    if (action === "buy") buy(i);
+    if (action === "refund") refund(i);
+  } finally {
+    blockUntil = performance.now() + 380;
+  }
+});
+function commitShop(copy) {
+  if (balance(copy) < 0 || !persist(copy)) return false;
+  clearTimeout(celebration);
+  state = copy;
+  preview = null;
+  render();
+  return true;
 }
-function buy(i){
- const g=goods[i],purchase=!state.items.includes(i)
- if(!g||purchase&&!available(g))return
- if(purchase&&(preview!==i||balance()<g.price||!confirm("Comprar "+g.name+" por "+g.price+" moedas?")))return
- if(g.drawing&&!purchase){page(5);decorating=true;placeItem(i);return}
- const copy=structuredClone(state)
- if(purchase){copy.items.push(i);copy.paid.push(g.price)}
- if(!g.drawing)copy.slots[g.slot]=copy.slots[g.slot]===i?null:i
- if(!commitShop(copy))return
- $("#garden").scrollIntoView({block:"nearest"})
- if(purchase){
- $("#pet").innerHTML=deer(Math.min(3,Math.floor(xpTotal()/200)),"Radiante")
- celebration=setTimeout(()=>{if(tab===2&&preview===null)profile()},1900)
- react("jump");confetti();say("loja")
- }
+function buy(i) {
+  const g = goods[i],
+    purchase = !state.items.includes(i);
+  if (!g || (purchase && !available(g))) return;
+  if (
+    purchase &&
+    (preview !== i ||
+      balance() < g.price ||
+      !confirm("Comprar " + g.name + " por " + g.price + " moedas?"))
+  )
+    return;
+  if (g.drawing && !purchase) {
+    page(5);
+    decorating = true;
+    placeItem(i);
+    return;
+  }
+  const copy = structuredClone(state);
+  if (purchase) {
+    copy.items.push(i);
+    copy.paid.push(g.price);
+  }
+  if (!g.drawing) copy.slots[g.slot] = copy.slots[g.slot] === i ? null : i;
+  if (!commitShop(copy)) return;
+  $("#garden").scrollIntoView({ block: "nearest" });
+  if (purchase) {
+    $("#pet").innerHTML = deer(
+      Math.min(3, Math.floor(xpTotal() / 200)),
+      "Radiante",
+    );
+    celebration = setTimeout(() => {
+      if (tab === 2 && preview === null) profile();
+    }, 1900);
+    react("jump");
+    confetti();
+    say("loja");
+  }
 }
-function refund(i){
- const j=state.items.indexOf(i)
- if(j<0||goods[i].gift||!confirm("Devolver por "+state.paid[j]+" moedas?"))return
- const copy=structuredClone(state)
- copy.items.splice(j,1);copy.paid.splice(j,1)
- copy.slots=copy.slots.map(v=>v===i?null:v)
- copy.room.layout=copy.room.layout.filter(v=>v.id!==i);focusItem=null;copy.wear=copy.bg=null
- commitShop(copy)
+function refund(i) {
+  const j = state.items.indexOf(i);
+  if (
+    j < 0 ||
+    goods[i].gift ||
+    !confirm("Devolver por " + state.paid[j] + " moedas?")
+  )
+    return;
+  const copy = structuredClone(state);
+  copy.items.splice(j, 1);
+  copy.paid.splice(j, 1);
+  copy.slots = copy.slots.map((v) => (v === i ? null : v));
+  copy.room.layout = copy.room.layout.filter((v) => v.id !== i);
+  focusItem = null;
+  copy.wear = copy.bg = null;
+  commitShop(copy);
 }
-function confetti() {if(reduced())return;$(".confetti")?.remove()
+function confetti() {
+  if (reduced()) return;
+  $(".confetti")?.remove();
   const box = document.createElement("div");
   box.className = "confetti";
   box.innerHTML = times(

@@ -97,7 +97,8 @@ function say(context) {
     .replaceAll("@", () => state.user || "meu bem");
   node.textContent = text;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  node.getAnimations().forEach(a=>a.cancel()); node.animate([{ scale: ".9" }, { scale: "1.04" }, { scale: "1" }], {
+  node.getAnimations().forEach((a) => a.cancel());
+  node.animate([{ scale: ".9" }, { scale: "1.04" }, { scale: "1" }], {
     duration: 330,
   });
   const chars = Array.from(text);
@@ -130,8 +131,12 @@ function chat(mood, stage, hour) {
           ? "calor"
           : kind,
     );
-if(indoors())for(const entry of state.room.layout){const item=goods[entry.id].name;if(lines[item])contexts.push(item)}
-contexts.push(...eventsToday().map(i=>seasons[i][0]))
+  if (indoors())
+    for (const entry of state.room.layout) {
+      const item = goods[entry.id].name;
+      if (lines[item]) contexts.push(item);
+    }
+  contexts.push(...eventsToday().map((i) => seasons[i][0]));
   if (tab === 4) contexts = ["treino"];
   if (
     !state.name ||
@@ -148,8 +153,11 @@ contexts.push(...eventsToday().map(i=>seasons[i][0]))
           : contexts[Math.floor(Math.random() * contexts.length)],
     );
 }
-let talkTimeout;function chatter() {clearTimeout(talkTimeout);if(document.hidden)return;
-  talkTimeout=setTimeout(
+let talkTimeout;
+function chatter() {
+  clearTimeout(talkTimeout);
+  if (document.hidden) return;
+  talkTimeout = setTimeout(
     () => {
       if (
         !document.hidden &&
@@ -165,4 +173,4 @@ let talkTimeout;function chatter() {clearTimeout(talkTimeout);if(document.hidden
   );
 }
 chatter();
-document.addEventListener("visibilitychange",chatter)
+document.addEventListener("visibilitychange", chatter);

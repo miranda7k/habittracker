@@ -1,4 +1,4 @@
-const schema=7;
+const schema = 7;
 const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const every = "0123456";
 const validDays = (d) =>
@@ -18,14 +18,17 @@ function migrate(s) {
     throw Error();
   if (typeof (s.user ?? "") !== "string") throw Error();
   initWeather(s);
-  if (!places.concat("Automático",roomName).includes(s.place)) s.place = "Praia";
+  if (!places.concat("Automático", roomName).includes(s.place))
+    s.place = "Praia";
   if (s.schemaVersion === undefined) {
     s.schemaVersion = 2;
     s.routines = [];
     for (const h of s.habits) h.plans = [{ from: h.start, days: every, r: -1 }];
   }
   if (
-    !Number.isInteger(s.schemaVersion)||s.schemaVersion<2||s.schemaVersion>schema ||
+    !Number.isInteger(s.schemaVersion) ||
+    s.schemaVersion < 2 ||
+    s.schemaVersion > schema ||
     !Array.isArray(s.routines) ||
     !s.routines.every(
       (r) =>
@@ -53,13 +56,14 @@ function migrate(s) {
     )
   )
     throw Error();
-  if (
-    s.schemaVersion >= 4 &&
-    ![s.plans, s.custom, s.logs].every(Array.isArray)
-  )
+  if (s.schemaVersion >= 4 && ![s.plans, s.custom, s.logs].every(Array.isArray))
     throw Error();
   initGym(s);
-roomInit(s);waterInit(s);seasonInit(s);initShop(s);s.schemaVersion=schema;
+  roomInit(s);
+  waterInit(s);
+  seasonInit(s);
+  initShop(s);
+  s.schemaVersion = schema;
   return s;
 }
 function picker(days = every) {

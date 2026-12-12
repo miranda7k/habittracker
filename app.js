@@ -68,15 +68,21 @@ const active = (d) => state.habits.filter((h) => scheduled(h, d));
 const finished = (d) => active(d).filter((h) => h.done.includes(d)).length;
 const total = () => state.habits.reduce((s, h) => s + h.done.length, 0);
 // Uma única escrita. A loja só publica a cópia após o armazenamento aceitar.
-function persist(next=state){
- if(locked){warning();return false}
- try {
- const raw=JSON.stringify(next)
- localStorage.setItem(key,raw)
- originalRaw=raw
- $("#warning").textContent=""
- return true
- }catch{warning();return false}
+function persist(next = state) {
+  if (locked) {
+    warning();
+    return false;
+  }
+  try {
+    const raw = JSON.stringify(next);
+    localStorage.setItem(key, raw);
+    originalRaw = raw;
+    $("#warning").textContent = "";
+    return true;
+  } catch {
+    warning();
+    return false;
+  }
 }
 function save() {
   persist();
@@ -88,7 +94,10 @@ function toast(msg) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 2600);
 }
 function page(i) {
-  $("#panel").getAnimations().forEach(a=>a.cancel());if (!reduced())
+  $("#panel")
+    .getAnimations()
+    .forEach((a) => a.cancel());
+  if (!reduced())
     $("#panel").animate(
       [
         { opacity: 0.5, transform: "translateY(8px)" },
@@ -97,7 +106,9 @@ function page(i) {
       { duration: 220 },
     );
   preview = null;
-  tab = i;decorating=false;focusItem=null;
+  tab = i;
+  decorating = false;
+  focusItem = null;
   if (tab === 4) say("treino");
   selected = day();
   render();
@@ -113,10 +124,19 @@ function render() {
   $("#settings").innerHTML = icon("gear");
   $("#money").innerHTML = coin + balance();
   document.body.dataset.tab = tab;
-$("#countdown")?.remove();if(eventsToday().includes(1)&&tab!==4){$("#scene").insertAdjacentHTML("beforeend",'<small id="countdown"></small>');yearTick()}
+  $("#countdown")?.remove();
+  if (eventsToday().includes(1) && tab !== 4) {
+    $("#scene").insertAdjacentHTML(
+      "beforeend",
+      '<small id="countdown"></small>',
+    );
+    yearTick();
+  }
   profile();
-  $("#panel").innerHTML = [daily, progress, store, agenda, gym,roomPanel][tab]();
-waterTick()
+  $("#panel").innerHTML = [daily, progress, store, agenda, gym, roomPanel][
+    tab
+  ]();
+  waterTick();
 }
 function streak(h) {
   if (!h.done.length) return 0;
@@ -144,7 +164,7 @@ function daily() {
      return `<button ${d > day() ? "disabled" : ""} class="${d === selected ? "on" : ""}" onclick="selected='${d}';render()">${t}<b>${d.slice(-2)}</b></button>`;
    })
    .join("")}</div>
-${current?waterCard():""}
+${current ? waterCard() : ""}
  <div class="row"><b>${n} de ${list.length} concluídos</b><b class="percent">${list.length ? Math.round((100 * n) / list.length) : 0}%</b></div>
  ${bar((n / list.length) * 100 || 0)}
  ${
@@ -161,13 +181,14 @@ ${current?waterCard():""}
 function bar(value) {
   return `<div class="bar"><div style="width:${value}%"></div></div>`;
 }
-function toggle(i) {
+function toggle(i, automatic = false) {
   if (today !== day()) {
     refresh();
     return;
   }
   const h = state.habits[i],
     add = !h.done.includes(selected);
+  if (!scheduled(h, selected)) return;
   const before = xpTotal();
   let reward = 0;
   if (add) {
@@ -195,6 +216,7 @@ function toggle(i) {
     h.done.splice(j, 1);
     h.rewards.splice(j, 1);
   }
+  if (automatic) return;
   save();
   if (add) {
     react("jump");
@@ -364,6 +386,7 @@ ${climateArt()}${outfit()}${waterArt()}</g></svg>`;
 }
 // Níveis de 100 XP. Dois dias completos de ausência mudam o humor.
 function profile() {
+  const editingName = document.activeElement === $("#naming input");
   const pendingName = $("#naming input")?.value || "";
   const n = finished(day()),
     fraction = n / (active(day()).length || 1);
@@ -388,7 +411,8 @@ function profile() {
   const xp = xpTotal(),
     stage = Math.min(3, Math.floor(xp / 200));
   chat(mood, stage, hour);
-  scene(hour);furniture();
+  scene(hour);
+  furniture();
   $("#scene").dataset.pose = tab === 4 ? gymPose() : "";
   $("#pet").innerHTML = deer(stage, mood);
   $("#profile").innerHTML =
@@ -397,7 +421,10 @@ function profile() {
       : `<form id="naming" class="row"><input aria-label="Nome do cervinho" placeholder="Nome do cervinho" maxlength="18" required><button class="green">Dar nome</button></form>`) +
     `<div class="row xp"><span>${["Filhotinho", "Jovem", "Adulto", "Mágico"][stage]}</span>${bar(xp % 100)}${xp % 100}/100 XP</div>
  <div class="stats">${["heart", "bolt", "apple"].map((t, i) => `<div class="${t}">${icon(t)}${["Felicidade", "Energia", "Fome"][i]}${bar(Math.min(100, Math.max(25, [65, 72, 58][i] - missed * 7) + fraction * 45 + (i < 2 ? Math.min(20, gymTotal("xp", state, day())) : 0) + (i === 0 ? boost() : 0)))}</div>`).join("")}</div>`;
-  if ($("#naming input")) $("#naming input").value = pendingName;
+  if ($("#naming input")) {
+    $("#naming input").value = pendingName;
+    if (editingName) $("#naming input").focus({ preventScroll: true });
+  }
   if ($("#naming"))
     $("#naming").onsubmit = (e) => {
       e.preventDefault();
@@ -406,19 +433,22 @@ function profile() {
         state.name = name;
         dialog(
           "Que bom ter você!",
-          `<p>Em Hábitos, crie rotinas e escolha os dias de cada hábito.</p><p>Em Treino, monte sua ficha e marque as séries para ganhar moedas.</p><p>Toque na engrenagem para mudar de cenário e configurar o clima.</p><button class="green">Vamos lá!</button>`,
+          `<p>Em Hábitos, crie rotinas e escolha os dias de cada hábito.</p><p>Em Treino, monte sua ficha e marque as séries para ganhar moedas.</p><p>Registre copos em Hoje. A engrenagem ajusta a meta, os lembretes e o clima.</p><p>A casinha abre seu quartinho. Decore com móveis da loja e visite Coleções para ver os presentes da temporada.</p><button class="green">Vamos lá!</button>`,
         );
         save();
         petMe();
       }
     };
 }
-let reactionFrame
-function react(action){
- cancelAnimationFrame(reactionFrame)
- const pet=$("#pet")
- pet.className=""
- if(!reduced())reactionFrame=requestAnimationFrame(()=>{reactionFrame=requestAnimationFrame(()=>pet.className=action)})
+let reactionFrame;
+function react(action) {
+  cancelAnimationFrame(reactionFrame);
+  const pet = $("#pet");
+  pet.className = "";
+  if (!reduced())
+    reactionFrame = requestAnimationFrame(() => {
+      reactionFrame = requestAnimationFrame(() => (pet.className = action));
+    });
 }
 function petMe() {
   react("wiggle");
@@ -463,15 +493,20 @@ const goods = [
   { name: "Lavanda", price: 10, color: "#d8caf8" },
   { name: "Céu azul", price: 10, color: "#b0dcff" },
 ];
-catalog();furnitureCatalog();seasonalCatalog();
+catalog();
+furnitureCatalog();
+seasonalCatalog();
 function progress() {
   return `<h1>Progresso</h1><p>${total()} conclusões · ${xpTotal()} XP</p>
- <article><h2>Conquistas de temporada</h2>${state.events.map(i=>"🏅 "+seasons[i][0]).join(" · ")||"Visite durante uma festa para ganhar uma medalha!"}</article>${waterStats()}${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
-   const d = day(i - 6),
-     count = active(d).length,
-     n = finished(d);
-   return `<article class="row">${date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}${bar((n / count) * 100 || 0)}${n}/${count}</article>`;
- }).join("")}<p>Seu cervinho evolui com 200, 400 e 600 XP.</p>`;
+ <article><h2>Conquistas de temporada</h2>${state.events.map((i) => "🏅 " + seasons[i][0]).join(" · ") || "Visite durante uma festa para ganhar uma medalha!"}</article>${waterStats()}${heat()}<h2>Últimos 7 dias</h2>${Array.from(
+   { length: 7 },
+   (_, i) => {
+     const d = day(i - 6),
+       count = active(d).length,
+       n = finished(d);
+     return `<article class="row">${date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}${bar((n / count) * 100 || 0)}${n}/${count}</article>`;
+   },
+ ).join("")}<p>Seu cervinho evolui com 200, 400 e 600 XP.</p>`;
 }
 // Aceita apenas o formato local e datas reais. Validação anterior à troca de dados.
 function validate(s) {
@@ -513,7 +548,7 @@ function validate(s) {
   return migrate(s);
 }
 function settingsPanel() {
-$("dialog").addEventListener("close",waterTick,{once:true})
+  $("dialog").addEventListener("close", waterTick, { once: true });
   dialog(
     "Configurações",
     `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user || "")}"></label><label><input type="checkbox" id="mute" ${state.mute ? "checked" : ""}> Silenciar falas</label><label><input type="checkbox" id="sound" ${state.sound ? "checked" : ""}> Sons</label>
@@ -524,7 +559,7 @@ $("dialog").addEventListener("close",waterTick,{once:true})
  <button type="button" onclick="$('#file').click()">Importar JSON</button>
  <input hidden id="file" type="file" accept=".json" onchange="restore(this)">`,
     () => {
-if(!applyWater())return false
+      if (!applyWater()) return false;
       if (state.place !== $("#place").value) state.slots[6] = null;
       state.place = $("#place").value;
       preview = null;
@@ -555,14 +590,18 @@ async function restore(input) {
   if (!input.files.length) return;
   try {
     const next = validate(JSON.parse(await input.files[0].text()));
-    if(!input.isConnected)return;if (confirm("Substituir todos os dados por este backup?")) {
+    if (!input.isConnected) return;
+    if (confirm("Substituir todos os dados por este backup?")) {
       localStorage.setItem(key, JSON.stringify(next));
-      focusItem=null;decorating=false;graphId = 0;
+      focusItem = null;
+      decorating = false;
+      graphId = 0;
       historyDate = "";
       lastTalk = 0;
       preview = null;
       state = next;
       locked = false;
+      attendance();
       $("#warning").textContent = "";
       tab = 0;
       selected = day();
@@ -582,54 +621,74 @@ state = validate(state);
 try {
   const raw = (originalRaw = localStorage.getItem(key));
   const input = raw ? JSON.parse(raw) : state;
-  const legacy=raw&&!input.schemaVersion
- state=validate(input)
- if(legacy&&!localStorage.getItem(key+".original"))localStorage.setItem(key+".original",raw)
- if(raw!==JSON.stringify(state))persist()
+  const legacy = raw && !input.schemaVersion;
+  state = validate(input);
+  if (legacy && !localStorage.getItem(key + ".original"))
+    localStorage.setItem(key + ".original", raw);
+  if (raw !== JSON.stringify(state)) persist();
 } catch {
   locked = true;
   warning();
 }
-attendance();installTouch();
+attendance();
+installTouch();
 render();
 window.addEventListener("storage", (e) => {
-  if(e.key!==key||!e.newValue||locked)return;
+  if (e.key !== key || !e.newValue || locked) return;
   try {
-    if(localStorage.getItem(key)!==e.newValue)return;const next = validate(JSON.parse(e.newValue));
-    if ($("dialog").open) $("dialog").close();
+    if (localStorage.getItem(key) !== e.newValue) return;
+    const next = validate(JSON.parse(e.newValue));
+    if ($("dialog").open) {
+      $("dialog").close();
+      toast("Dados atualizados em outra aba.");
+    }
     state = next;
     preview = null;
-    focusItem=null;decorating=false;graphId = 0;
+    focusItem = null;
+    decorating = false;
+    graphId = 0;
     render();
   } catch {
     warning();
   }
 });
 let hour = new Date().getHours();
-function refresh() {yearTick();
-if(today===day())waterTick()
+function refresh() {
+  yearTick();
+  if (today === day() && state.water.enabled) waterTick();
   if (today !== day()) {
-    today = selected = day();attendance();
+    today = selected = day();
+    preview = null;
+    attendance();
     render();
-  } else if (hour !== new Date().getHours()) profile();else if(indoors()&&!decorating&&new Date().getSeconds()%30===0)furniture();
+  } else if (hour !== new Date().getHours()) profile();
+  else if (indoors() && !decorating && new Date().getSeconds() % 30 === 0)
+    furniture();
   hour = new Date().getHours();
 }
 // Todos os relógios param quando a página fica oculta.
-function visibleInterval(fn,ms){
- let id
- function sync(){
- clearInterval(id)
- if(!document.hidden)id=setInterval(fn,ms)
- }
- document.addEventListener("visibilitychange",sync)
- sync()
+function visibleInterval(fn, ms) {
+  let id;
+  function sync() {
+    clearInterval(id);
+    if (!document.hidden) id = setInterval(fn, ms);
+  }
+  document.addEventListener("visibilitychange", sync);
+  sync();
 }
-visibleInterval(refresh,1000)
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden){refresh();tickGym();updateWeather()}
- else clearInterval(speechTimer)
-})
-window.addEventListener("pageshow",refresh)
+visibleInterval(refresh, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refresh();
+    tickGym();
+    updateWeather();
+    if (!lastTalk && contexts.length) say(contexts[0]);
+  } else {
+    clearInterval(speechTimer);
+    lastTalk = 0;
+  }
+});
+window.addEventListener("pageshow", refresh);
 window.addEventListener("focus", refresh);
 
 // No modo arquivo, todo o aplicativo funciona sem registro de worker.
@@ -641,7 +700,7 @@ if (location.protocol !== "file:") {
 }
 if (location.protocol !== "file:" && "serviceWorker" in navigator) {
   navigator.serviceWorker
-    .register("./service-worker.js",{updateViaCache:"none"})
+    .register("./service-worker.js", { updateViaCache: "none" })
     .then(watchUpdate)
     .catch(() => toast("Modo offline indisponível"));
 }
@@ -652,23 +711,44 @@ function watchUpdate(reg) {
     controlled = true;
   });
   const offer = () => {
-    if (!reg.waiting || $("#update")) return;
+    if (
+      !controlled ||
+      !reg.waiting ||
+      reg.waiting === reg.active ||
+      $("#update")
+    )
+      return;
     const button = document.createElement("button");
     button.id = "update";
     button.className = "green";
     button.textContent = "Tem novidade! Toque para atualizar";
-    button.onclick=()=>{if(reg.waiting)reg.waiting.postMessage("update");else location.reload()}
+    button.onclick = () => {
+      if (reg.waiting) reg.waiting.postMessage("update");
+      else location.reload();
+    };
     document.body.append(button);
   };
   offer();
-  const watch = () => reg.installing?.addEventListener("statechange", offer);
+  const watch = () => {
+    const worker = reg.installing;
+    if (worker)
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed" && controlled) setTimeout(offer, 50);
+      });
+  };
   watch();
-reg.onupdatefound = watch;
- const check=()=>{offer();if(navigator.onLine&&!document.hidden)reg.update().catch(()=>{if(reg.waiting)offer()})}
- document.addEventListener("visibilitychange",check)
- window.addEventListener("pageshow",check)
+  reg.onupdatefound = watch;
+  const check = () => {
+    offer();
+    if (navigator.onLine && !document.hidden)
+      reg.update().catch(() => {
+        if (reg.waiting) offer();
+      });
+  };
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", check);
 }
 updateWeather();
 visibleInterval(updateWeather, 300000);
 window.addEventListener("online", updateWeather);
-visibleInterval(tickGym,1000)
+visibleInterval(tickGym, 1000);

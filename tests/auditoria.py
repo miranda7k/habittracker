@@ -32,7 +32,7 @@ E('refresh()')
 assert E("today==='2026-12-13'&&selected===today&&streak(state.habits[4])===1")
 for w,h in [(360,640),(390,844),(430,932),(768,1024),(1280,820)]:
  p.set_viewport_size(dict(width=w,height=h))
- E("""for(const place of places){state.place=place;for(const t of [0,1,2,3,4,0]){
+ E("""for(const place of places.concat(roomName)){state.place=place;for(const t of [0,1,2,3,4,5,0]){
  page(t)
  const r=$('#back').getBoundingClientRect()
  if(document.querySelectorAll('.land').length!==1||document.documentElement.scrollWidth>innerWidth||r.width&&Math.abs(r.width*.72-r.height)>1)throw Error('Layout '+place)

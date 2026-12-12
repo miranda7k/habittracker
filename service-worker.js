@@ -1,10 +1,10 @@
 // Isola o cache de outros projetos publicados no mesmo domínio.
 const prefix = "morHabit-" + self.registration.scope + "-";
-const version = prefix + "16";
+const version = prefix + "19";
 const files = [
-"./js/colecoes.js",
-"./js/agua.js",
-"./js/quarto.js",
+  "./js/colecoes.js",
+  "./js/agua.js",
+  "./js/quarto.js",
   "./js/treino.js",
   "./js/carinho.js",
   "./js/falas.js",
@@ -25,7 +25,15 @@ const files = [
 ];
 const urls = files.map((file) => new URL(file, self.registration.scope).href);
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(version).then((cache) => cache.addAll(files.map(path=>new Request(path,{cache:"reload"})))));
+  event.waitUntil(
+    caches
+      .open(version)
+      .then((cache) =>
+        cache.addAll(
+          files.map((path) => new Request(path, { cache: "reload" })),
+        ),
+      ),
+  );
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(
