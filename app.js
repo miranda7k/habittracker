@@ -12,7 +12,7 @@ const date = (key) => new Date(key + "T12:00:00");
 const escapeText = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const paths = {
-  Hábitos:"M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",Hoje: "M3 11L12 3L21 11V21H15V14H9V21H3Z",
+  Treino:"M3 9V15M6 6V18M18 6V18M21 9V15M6 12H18",Hábitos:"M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",Hoje: "M3 11L12 3L21 11V21H15V14H9V21H3Z",
   Progresso: "M5 20V12M12 20V4M19 20V8",
   Lojinha:
     "M4 10V21H20V10M2 10L5 3H19L22 10Q20 15 16 11Q12 15 8 11Q4 15 2 10M9 5V2M15 5V2",
@@ -80,12 +80,12 @@ function toast(msg) {
 }
 function page(i) {
 if(!reduced())$("#panel").animate([{opacity:.5,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:220})
-  preview=null;tab = i;
+  preview=null;tab = i;if(tab===4)say("treino");
   selected = day();
   render();
 }
 function render() {
-  $("nav").innerHTML = ["Hoje","Progresso","Lojinha","Hábitos"]
+  $("nav").innerHTML = ["Hoje","Progresso","Lojinha","Hábitos","Treino"]
     .map(
       (t, i) =>
         `<button class="${tab === i ? "on" : ""}" onclick="page(${i})">${icon(t)}${t}</button>`,
@@ -94,7 +94,7 @@ function render() {
   $("#settings").innerHTML = icon("gear");
   $("#money").innerHTML = coin + balance();
   profile();
-  $("#panel").innerHTML = [daily, progress, store,agenda][tab]();
+  $("#panel").innerHTML = [daily, progress, store,agenda,gym][tab]();
 }
 function streak(h) {
 let n=0
@@ -138,7 +138,7 @@ function bar(value) {
 function toggle(i) {
   const h = state.habits[i],
     add = !h.done.includes(selected);
-const before=total()*10;let reward=0
+const before=xpTotal();let reward=0
 if(add){
  h.done.push(selected)
  const r=plan(h,selected).r
@@ -158,7 +158,7 @@ if(r>=0&&active(selected).every(a=>plan(a,selected).r!==r||a.done.includes(selec
  say("rotina");react("wiggle")
 }
 else say(finished(selected)===active(selected).length?"zerou":streak(h)>=7?"longa":"feito")
-toast("+10 XP  •  +"+reward+" moedas");levelUp(before,total()*10);
+toast("+10 XP  •  +"+reward+" moedas");levelUp(before,xpTotal());
   }
 }
 function dialog(title, body, submit) {
@@ -317,16 +317,16 @@ function profile() {
           : missed >= 2
             ? "Tristinho"
             : "Neutro";
-  const xp = total() * 10,
+  const xp = xpTotal(),
     stage = Math.min(3, Math.floor(xp / 200));
-chat(mood,stage,hour);scene(hour);
+chat(mood,stage,hour);scene(hour);$("#scene").dataset.pose=tab===4?gymPose():"";
   $("#pet").innerHTML = deer(stage, mood);
   $("#profile").innerHTML =
     (state.name
       ? `<div class="row"><h2>${escapeText(state.name)}</h2><b class="badge">Nv. ${1 + Math.floor(xp / 100)}</b><small>${mood}</small></div>`
       : `<form id="naming" class="row"><input aria-label="Nome do cervinho" placeholder="Nome do cervinho" maxlength="18" required><button class="green">Dar nome</button></form>`) +
     `<div class="row xp"><span>${["Filhotinho", "Jovem", "Adulto", "Mágico"][stage]}</span>${bar(xp % 100)}${xp % 100}/100 XP</div>
- <div class="stats">${["heart", "bolt", "apple"].map((t, i) => `<div class="${t}">${icon(t)}${["Felicidade", "Energia", "Fome"][i]}${bar(Math.min(100, Math.max(25, [65, 72, 58][i] - missed * 7) + fraction * 45+(i===0?boost():0)))}</div>`).join("")}</div>`;
+ <div class="stats">${["heart", "bolt", "apple"].map((t, i) => `<div class="${t}">${icon(t)}${["Felicidade", "Energia", "Fome"][i]}${bar(Math.min(100, Math.max(25, [65, 72, 58][i] - missed * 7) + fraction * 45+(i<2?Math.min(20,gymTotal("xp",state,day())):0)+(i===0?boost():0)))}</div>`).join("")}</div>`;
   if ($("#naming input")) $("#naming input").value = pendingName;
   if ($("#naming"))
     $("#naming").onsubmit = (e) => {
@@ -390,7 +390,7 @@ const goods = [
 ];
 catalog()
 function progress() {
-  return `<h1>Progresso</h1><p>${total()} conclusões · ${total() * 10} XP</p>
+  return `<h1>Progresso</h1><p>${total()} conclusões · ${xpTotal()} XP</p>
  ${heat()}<h2>Últimos 7 dias</h2>${Array.from({ length: 7 }, (_, i) => {
    const d = day(i - 6),
      count = active(d).length,
@@ -469,7 +469,7 @@ async function restore(input) {
   try {
     const next = validate(JSON.parse(await input.files[0].text()));
     if (confirm("Substituir todos os dados por este backup?")) {
-      lastTalk=0;preview=null;state = next;locked=false;$("#warning").textContent="";
+      graphId=0;historyDate="";lastTalk=0;preview=null;state = next;locked=false;$("#warning").textContent="";
       tab = 0;
       selected = day();
       save();

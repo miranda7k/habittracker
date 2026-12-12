@@ -49,7 +49,7 @@ function skyEffects(night){
 const umbrella='<path d="M232 211V82" stroke="#875659" stroke-width="6"/><path fill="#f87b97" d="M167 85Q233 -19 300 85Z"/><path fill="#fff0cc" d="M213 85Q231 -13 253 85Z"/>'
 const sweat='<path fill="#84dafb" d="M236 94q-19 29 0 29q19 0 0 -29"/>'
 function climateArt(){
- if(!weatherKind())return ''
+ if(tab===4||!weatherKind())return ''
  return (wet()?umbrella:'')+(state.weather.temp>=30?sweat:state.weather.temp<16?goods[4].art:'')
 }
 let targetCity,results

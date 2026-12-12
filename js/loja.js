@@ -43,11 +43,12 @@ function initShop(s){
  !s.habits.every(h=>h.done.length===h.rewards.length&&h.rewards.every(v=>Number.isInteger(v)&&v>=5&&v<=17))||balance(s)<0)throw Error()
 }
 function balance(s=state){
- return s.habits.reduce((a,h)=>a+h.rewards.reduce((x,y)=>x+y,0),0)-s.paid.reduce((x,y)=>x+y,0)
+ return gymTotal("coins",s)+s.habits.reduce((a,h)=>a+h.rewards.reduce((x,y)=>x+y,0),0)-s.paid.reduce((x,y)=>x+y,0)
 }
 const chosen=j=>goods[preview]?.slot===j?preview:state.slots[j]
 const worn=j=>goods[chosen(j)]
 function outfit(){
+if(tab===4)return gymArt()
  return [3,2,1,0,4].map(j=>worn(j)?.art||'').join('')
 }
 function room(){

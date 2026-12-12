@@ -722,3 +722,19 @@ dialog input[type=checkbox]{width:24px;margin:0;vertical-align:middle;accent-col
 @keyframes wag{25%,48%{transform:rotate(15deg)}37%{transform:rotate(-10deg)}}
 @keyframes stretch{50%{transform:scale(.94,1.07)}}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}#scene:hover :is(.mid,.front){transform:none}}
+#series input{margin:10px 0 20px}
+#draft label{min-width:0}
+.calendar{gap:0}
+.calendar button{padding:3px;min-width:0}
+.chart{width:100%;height:auto}
+.lift,.secondArm{transform-box:fill-box;transform-origin:left center}
+.secondArm{transform-origin:right center}
+[data-pose=curl] .lift{animation:curl 1.8s infinite}
+[data-pose=squat] .breath{animation:squat 2.1s infinite}
+[data-pose=jack] .deer{animation:jump 1.4s infinite}
+[data-pose=jack] .lift{animation:curl 1.4s infinite}
+[data-pose=jack] .secondArm{animation:arms 1.4s infinite}
+#scene .flex .lift{animation:curl .8s 2}
+@keyframes curl{50%{transform:rotate(-70deg)}}
+@keyframes arms{50%{transform:rotate(70deg)}}
+@keyframes squat{50%{transform:scale(1.05,.78)}}
