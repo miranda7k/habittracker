@@ -119,8 +119,45 @@ function weekly(logs = state.logs) {
   }
   return { best, n };
 }
+const planMinutes = (p) =>
+  Math.max(
+    5,
+    Math.round(
+      p.moves.reduce((n, e) => n + e.sets * (e.reps * 3 + 60), 0) / 60,
+    ),
+  );
+const dayChips = (days) =>
+  `<span class="chips">${weekdays.map((w, i) => `<i class="${days.includes(i) ? "on" : ""}">${w[0]}</i>`).join("")}</span>`;
+function planCard(p, i, now) {
+  const today = p.days.includes(now);
+  return `<article class="plan${today ? " today" : ""}">
+ <div class="planHead"><h3>${escapeText(p.title)}</h3><div class="row"><small>${p.moves.length} exercícios · ~${planMinutes(p)} min</small>${dayChips(p.days)}</div></div>
+ <ol class="moves">${p.moves
+   .map(
+     (e) =>
+       `<li><span class="thumb">${moveArt(e.id)}</span><span class="name">${exName(e.id)}<small>${e.sets} × ${e.reps}${e.kg ? " · " + e.kg + " kg" : ""}</small></span></li>`,
+   )
+   .join("")}</ol>
+ <div class="row"><button onclick="planEditor(${i})">Editar</button><button class="green" onclick="startGym(${i})">Treinar agora</button></div></article>`;
+}
+function templatesView() {
+  const missing = templates.filter((t) => !templateAdded(t));
+  if (!missing.length) return "";
+  return `<details class="templates" ${state.plans.length ? "" : "open"}><summary>Modelos prontos · semana de glúteos e superiores</summary>
+ <p>Segunda a sexta, alternando 🍑 inferiores e 💪 superiores. Séries e repetições sugeridas, a carga começa em 0 para você ajustar.</p>
+ ${missing.length > 1 ? `<button class="green" onclick="addTemplates(templates)">Adicionar a semana toda</button>` : ""}
+ ${missing
+   .map(
+     (t) =>
+       `<article class="row"><div><b>${t.title}</b><small>${t.moves.map((m) => m[0]).join(" · ")}</small></div><button aria-label="Adicionar ${t.title}" onclick="addTemplates([templates[${templates.indexOf(t)}]])">+ Ficha</button></article>`,
+   )
+   .join("")}</details>`;
+}
 function gym() {
   const now = String(date(day()).getDay());
+  const order = state.plans
+    .map((p, i) => [p, i])
+    .sort((a, b) => b[0].days.includes(now) - a[0].days.includes(now));
   return `<h1>Treino</h1><div class="tabs">${["Fichas", "Biblioteca", "Histórico"].map((t, i) => `<button aria-pressed="${gymTab === i}" onclick="gymTab=${i};render()">${t}</button>`).join("")}</div>
  ${
    gymTab === 1
@@ -129,23 +166,35 @@ function gym() {
        ? historyView()
        : state.session
          ? workout()
-         : `<p>Hoje · ${gymTotal("coins", state, day())}/30 moedas de treino</p><button class="green" onclick="planEditor()">+ Criar ficha</button>
- ${state.plans.map((p, i) => `<article><h3>${escapeText(p.title)}</h3><small>${p.days.includes(now) ? "Hoje · " : ""}${[...p.days].map((d) => weekdays[d]).join(" · ")}</small><p>${p.moves.map((e) => exName(e.id) + " · " + e.sets + " × " + e.reps + " · " + e.kg + " kg").join("<br>")}</p><div class="row"><button onclick="planEditor(${i})">Editar</button><button class="green" onclick="startGym(${i})">Treinar agora</button></div></article>`).join("")}`
+         : `<div class="row gymHead"><p>Hoje · ${gymTotal("coins", state, day())}/30 moedas de treino</p><button class="green" onclick="planEditor()">+ Criar ficha</button></div>
+ ${order.map(([p, i]) => planCard(p, i, now)).join("") || "<p>Crie uma ficha ou use um modelo pronto.</p>"}${templatesView()}`
  }`;
 }
 function libraryView() {
   return (
-    `<button class="green" onclick="customEx()">+ Novo exercício</button>` +
+    `<div class="row"><p>Toque em um exercício para ver o movimento e as dicas.</p><button class="green" onclick="customEx()">+ Novo</button></div>` +
     groups
-      .map(
-        (g, i) =>
-          `<article><b>${g}</b><p>${exercises()
-            .filter((e) => e.g === i)
-            .map((e) => escapeText(e.name))
-            .join(" · ")}</p></article>`,
-      )
+      .map((g, i) => {
+        const list = exercises()
+          .map((e, j) => [e, j])
+          .filter(([e]) => e.g === i);
+        return list.length
+          ? `<h3>${g}</h3><div class="lib">${list.map(([e, j]) => `<button onclick="moveInfo(${j})">${moveArt(j)}<span>${escapeText(e.name)}</span></button>`).join("")}</div>`
+          : "";
+      })
       .join("")
   );
+}
+function moveInfo(id) {
+  const m = moves[moveKey(id)];
+  dialog(
+    exName(id),
+    `<div class="bigMove">${moveArt(id)}</div><small>${groups[exercises()[id].g]}</small><ul class="tips">${m.tips
+      .split("|")
+      .map((t) => "<li>" + t + "</li>")
+      .join("")}</ul><button class="green">Fechar</button>`,
+  );
+  startMoves();
 }
 function customEx() {
   dialog(
@@ -204,11 +253,12 @@ function drawDraft() {
       (
         e,
         i,
-      ) => `<article><select aria-label="Exercício" onchange="draft[${i}].id=+this.value">${options(e.id)}</select>
+      ) => `<article><div class="row"><span class="thumb">${moveArt(e.id)}</span><select aria-label="Exercício" onchange="draft[${i}].id=+this.value;drawDraft()">${options(e.id)}</select></div>
  <div class="row">${["sets", "reps", "kg"].map((k, j) => `<label>${["Séries", "Reps", "Kg"][j]}<input required type="number" min="${j === 2 ? 0 : 1}" max="${j ? 9999 : 30}" step="${j === 2 ? "0.01" : 1}" value="${e[k]}" oninput="draft[${i}].${k}=this.valueAsNumber"></label>`).join("")}</div>
  ${draft.length > 1 ? `<button type="button" onclick="draft.splice(${i},1);drawDraft()">Remover</button>` : ""}</article>`,
     )
     .join("");
+  startMoves();
 }
 function startGym(i) {
   state.session = {
@@ -235,15 +285,27 @@ function workout() {
     { index, move, n } = currentMove(l);
   if (!move) return '<button onclick="cancelGym()">Encerrar sessão</button>';
   const previous = sessions().flatMap((log) => weights(move.id, log));
-  return `<article><div class="row"><b>${escapeText(l.title)}</b><time id="clock">${duration(Date.now() - l.start)}</time></div>
+  const resting = l.rest > Date.now();
+  const next = l.moves[index + 1];
+  const done = (i) => l.rows.filter((r) => r.index === i).length;
+  return `<article class="session"><div class="row"><b>${escapeText(l.title)}</b><time id="clock">${duration(Date.now() - l.start)}</time></div>
+ <div class="steps" aria-hidden="true">${l.moves.map((m, i) => `<span class="${i < index || done(i) >= m.sets ? "ok" : i === index ? "now" : ""}"></span>`).join("")}</div>
  <p>Exercício ${index + 1} de ${l.moves.length}</p>
- <h2>${exName(move.id)}</h2>${bar((n / move.sets) * 100)}
+ <button class="bigMove" aria-label="Dicas de ${exName(move.id)}" onclick="moveInfo(${move.id})">${moveArt(move.id)}</button>
+ <h2>${exName(move.id)}</h2>
+ <div class="sets" aria-label="Série ${n + 1} de ${move.sets}">${times(move.sets, (i) => `<span class="${i < n ? "ok" : i === n ? "now" : ""}">${i < n ? l.rows.filter((r) => r.index === index)[i].kg + " kg" : i + 1}</span>`)}</div>
  <p>Série ${n + 1} de ${move.sets} · ${move.reps} repetições</p>
  <p>Última carga ${previous.at(-1) ?? "—"} kg · PR ${previous.length ? Math.max(...previous) : "—"} kg</p>
- <form id="series" onsubmit="event.preventDefault();finishSet()"><label>Carga desta série (kg)<input id="kg" type="number" min="0" max="9999" step=".01" required value="${n ? l.rows.at(-1).kg : move.kg}"></label>
- <button class="green" ${l.rest > Date.now() ? "disabled" : ""}>Concluir série</button></form>
- <button id="rest" ${l.rest > Date.now() ? "" : "hidden"} onclick="skipRest()">Descansar · pular</button>
+ <form id="series" onsubmit="event.preventDefault();finishSet()"><button class="green" ${resting ? "disabled" : ""}>Concluir série</button>
+ <label for="kg">Carga desta série (kg)</label><div class="stepper"><button type="button" aria-label="Menos 2,5 kg" onclick="stepKg(-2.5)">−</button><input id="kg" type="number" min="0" max="9999" step=".01" required value="${n ? l.rows.at(-1).kg : move.kg}" inputmode="decimal"><button type="button" aria-label="Mais 2,5 kg" onclick="stepKg(2.5)">+</button></div></form>
+ <button id="rest" ${resting ? "" : "hidden"} onclick="skipRest()">Descansar · pular</button>
+ <svg id="ring" ${resting ? "" : "hidden"} viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="ringFill" cx="22" cy="22" r="19" pathLength="100"/></svg>
+ ${next ? `<div class="next"><span class="thumb">${moveArt(next.id)}</span><small>A seguir<b>${exName(next.id)}</b></small></div>` : '<p class="next">Último exercício! 💪</p>'}
  </article><button onclick="cancelGym()">Encerrar antes</button>`;
+}
+function stepKg(delta) {
+  const input = $("#kg");
+  input.value = Math.max(0, Math.round(((input.valueAsNumber || 0) + delta) * 100) / 100);
 }
 function skipRest() {
   state.session.rest = 0;
@@ -263,6 +325,10 @@ function tickGym() {
   $("#rest").hidden = !remaining;
   $("#rest").textContent = "Descanso " + duration(remaining + 999) + " · Pular";
   $("#series button").disabled = remaining > 0;
+  if ($("#ring")) {
+    $("#ring").hidden = !remaining;
+    $("#ringFill").style.strokeDashoffset = 100 - remaining / 600;
+  }
 }
 
 function cancelGym() {
