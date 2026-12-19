@@ -2497,3 +2497,26 @@ svg.mv {
   line-height: 1.35;
   padding: 12px 0;
 }
+#themeToggle {
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  color: #5a7064;
+  padding: 8px;
+}
+[data-theme="dark"] #themeToggle {
+  color: #ffd57a;
+  background: #2a2a1c;
+  border-color: #4a4426;
+}
+[data-theme="dark"] .grid span {
+  color: #8fd6ad;
+}
+@media (max-width: 450px) {
+  #themeToggle,
+  #settings,
+  #homeRoom {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px;
+  }
+}

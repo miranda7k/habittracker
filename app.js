@@ -31,6 +31,8 @@ const paths = {
   apple: "M12 8C-4 0 3 26 12 20C21 26 28 0 12 8M12 7Q12 2 17 2Q17 6 12 7",
   edit: "M4 16L17 3L21 7L8 20L3 21Z",
   flame: "M12 22Q0 20 6 9L9 12Q13 9 11 2Q28 18 12 22Z",
+  moon: "M20 14A8 8 0 1 1 10 4A6.5 6.5 0 0 0 20 14Z",
+  sun: "M12 7A5 5 0 1 1 12 17A5 5 0 1 1 12 7M12 1V3M12 21V23M1 12H3M21 12H23M4.2 4.2L5.6 5.6M18.4 18.4L19.8 19.8M4.2 19.8L5.6 18.4M18.4 5.6L19.8 4.2",
 };
 const icon = (k) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;
@@ -557,6 +559,21 @@ function applyTheme() {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", dark ? "#16201b" : "#347657");
+  const button = $("#themeToggle");
+  if (button) {
+    button.innerHTML = icon(dark ? "sun" : "moon");
+    button.ariaLabel = dark ? "Usar tema claro" : "Usar tema escuro";
+    button.ariaPressed = String(dark);
+  }
+}
+// Um toque troca entre claro e escuro. "Automático" continua em Ajustes.
+function toggleTheme() {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  toast(
+    document.documentElement.dataset.theme === "dark"
+      ? "Tema escuro ligado 🌙"
+      : "Tema claro ligado ☀️",
+  );
 }
 function setTheme(value) {
   try {
