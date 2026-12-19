@@ -138,6 +138,7 @@ function render() {
     tab
   ]();
   waterTick();
+  startMoves();
 }
 function streak(h) {
   if (!h.done.length) return 0;

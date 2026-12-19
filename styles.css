@@ -2150,3 +2150,350 @@ body {
 [data-theme="dark"] .week .on b {
   background: none;
 }
+
+/* ---------- Animações de exercícios ---------- */
+svg.mv {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  --fur: #f2b07a;
+  --fur2: #d98d5c;
+  --eq: #8c8aa6;
+}
+.mv path,
+.mv .cable {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mv .floor {
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+.mv .eq {
+  fill: var(--eq);
+}
+.mv .eqs {
+  stroke: var(--eq);
+  stroke-width: 2.5;
+}
+.mv .eqs.thick {
+  stroke-width: 4;
+}
+.mv .far path {
+  stroke: var(--fur2);
+  stroke-width: 5.5;
+}
+.mv .near path {
+  stroke: var(--fur);
+  stroke-width: 6;
+}
+.mv .torso {
+  stroke: var(--fur);
+  stroke-width: 12;
+}
+.mv .skin {
+  fill: var(--fur);
+}
+.mv .ear {
+  fill: var(--fur2);
+}
+.mv .antler {
+  stroke: #9d6446;
+  stroke-width: 1.6;
+}
+.mv .eye {
+  fill: #3d2427;
+}
+.mv .snout {
+  fill: #fff0d6;
+}
+.mv .plate {
+  fill: #6d5d93;
+}
+.mv .hub {
+  fill: #d9cff3;
+}
+.mv .db {
+  fill: #7c6aa8;
+}
+.mv .bar {
+  stroke: #5d5577;
+  stroke-width: 3;
+}
+.mv .cable {
+  stroke: #a8a5bd;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 1.5;
+}
+.mv .pad {
+  fill: #ef8f9a;
+}
+[data-theme="dark"] svg.mv {
+  --eq: #6f6d88;
+}
+
+/* ---------- Treino ---------- */
+.gymHead p {
+  margin: 0;
+}
+.plan h3 {
+  margin: 0 0 3px;
+  font-size: 17px;
+}
+.plan.today {
+  border: 2px solid var(--green);
+  background: color-mix(in srgb, var(--green) 5%, var(--surface));
+}
+.plan.today h3:before {
+  content: "Hoje";
+  display: inline-block;
+  font-size: 11px;
+  color: white;
+  background: var(--green);
+  border-radius: 20px;
+  padding: 2px 8px;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.chips {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+.chips i {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  font-size: 10px;
+  font-style: normal;
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--track);
+}
+.chips .on {
+  background: var(--green);
+  color: white;
+}
+.moves {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 6px;
+}
+.moves li,
+.next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.thumb {
+  flex: none;
+  width: 52px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--green) 7%, var(--surface));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.thumb svg.mv {
+  width: 52px;
+}
+.moves .name {
+  font-weight: bold;
+  font-size: 14px;
+  min-width: 0;
+}
+.moves small,
+.next small {
+  font-size: 12px;
+}
+.next b {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+}
+.templates {
+  margin: 18px 0;
+  border: 1px dashed color-mix(in srgb, var(--green) 45%, var(--edge));
+  border-radius: 20px;
+  padding: 4px 14px 10px;
+}
+.templates article {
+  margin: 8px 0;
+  gap: 8px;
+}
+.templates article small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.templates article button {
+  flex: none;
+  border: 1px solid var(--edge);
+}
+.lib {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.lib button {
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  padding: 6px 6px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.lib button:hover {
+  border-color: var(--green);
+}
+.lib svg.mv {
+  background: color-mix(in srgb, var(--green) 6%, var(--surface));
+  border-radius: 10px;
+}
+.bigMove {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  background: color-mix(in srgb, var(--green) 7%, var(--surface));
+  border-radius: 18px;
+  margin: 10px 0;
+}
+.bigMove svg.mv {
+  max-height: 230px;
+}
+.tips {
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.session .steps {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 4px;
+}
+.steps span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.steps .ok {
+  background: var(--green);
+}
+.steps .now {
+  background: color-mix(in srgb, var(--green) 45%, var(--track));
+}
+.session h2 {
+  margin: 6px 0 10px;
+}
+.sets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sets span {
+  min-width: 40px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+  border: 1.5px dashed var(--edge);
+  color: var(--muted);
+}
+.sets .ok {
+  background: var(--green);
+  border: 1.5px solid var(--green);
+  color: white;
+}
+.sets .now {
+  border: 1.5px solid var(--green);
+  color: var(--green);
+  animation: tick 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#series {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#series > button {
+  order: 3;
+  margin-top: 6px;
+}
+#series label {
+  font-weight: bold;
+  font-size: 14px;
+}
+.stepper {
+  display: flex;
+  gap: 8px;
+}
+#panel .stepper input {
+  margin: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+}
+.stepper button {
+  flex: none;
+  width: 52px;
+  font-size: 24px;
+  border: 1px solid var(--edge);
+}
+#ring {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 8px auto 0;
+  transform: rotate(-90deg);
+}
+#ring circle {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 5;
+}
+#ring #ringFill {
+  stroke: var(--green);
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+#rest {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--edge);
+}
+.session .next {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+#panel .plan .chips i {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0;
+  font-size: 10px;
+  background: var(--track);
+  color: var(--muted);
+}
+#panel .plan .chips .on {
+  background: var(--green);
+  color: white;
+}
+.planHead .row {
+  margin-top: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.planHead small {
+  margin: 0;
+}
+.templates summary {
+  line-height: 1.35;
+  padding: 12px 0;
+}
