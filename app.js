@@ -106,6 +106,7 @@ function page(i) {
       { duration: 220 },
     );
   preview = null;
+  if (tab !== i) shopFresh = true;
   tab = i;
   decorating = false;
   focusItem = null;
@@ -171,13 +172,14 @@ ${current ? waterCard() : ""}
    grouped(list, (h) => {
      const i = state.habits.indexOf(h),
        done = h.done.includes(selected);
-     return `<article class="row ${done ? "done" : ""}">
+     return `<article class="row habit ${done ? "done" : ""}${justTicked === i && done ? " pop" : ""}">
  <button class="row title" onclick="editor(${i})"><i class="${h.type}">${icon(h.type)}</i>
  <span>${escapeText(h.title)}<small>${plan(h, selected).days === every ? "Todos os dias" : [...plan(h, selected).days].map((i) => weekdays[i]).join(", ")} ${streak(h) ? " · " + streak(h) + " 🔥" : ""}</small></span></button>
  <button aria-label="Concluir ${escapeText(h.title)}" aria-pressed="${done}" class="tick" onclick="toggle(${i})">${icon("check")}</button></article>`;
    }) || "<p>Nenhum hábito neste dia.</p>"
  }`;
 }
+let justTicked = null;
 function bar(value) {
   return `<div class="bar"><div style="width:${value}%"></div></div>`;
 }
@@ -217,7 +219,9 @@ function toggle(i, automatic = false) {
     h.rewards.splice(j, 1);
   }
   if (automatic) return;
+  justTicked = add ? i : null;
   save();
+  justTicked = null;
   if (add) {
     react("jump");
     const r = plan(h, selected).r;
@@ -496,18 +500,6 @@ const goods = [
 catalog();
 furnitureCatalog();
 seasonalCatalog();
-function progress() {
-  return `<h1>Progresso</h1><p>${total()} conclusões · ${xpTotal()} XP</p>
- <article><h2>Conquistas de temporada</h2>${state.events.map((i) => "🏅 " + seasons[i][0]).join(" · ") || "Visite durante uma festa para ganhar uma medalha!"}</article>${waterStats()}${heat()}<h2>Últimos 7 dias</h2>${Array.from(
-   { length: 7 },
-   (_, i) => {
-     const d = day(i - 6),
-       count = active(d).length,
-       n = finished(d);
-     return `<article class="row">${date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}${bar((n / count) * 100 || 0)}${n}/${count}</article>`;
-   },
- ).join("")}<p>Seu cervinho evolui com 200, 400 e 600 XP.</p>`;
-}
 // Aceita apenas o formato local e datas reais. Validação anterior à troca de dados.
 function validate(s) {
   const valid = (d) =>
@@ -547,12 +539,53 @@ function validate(s) {
     throw Error("Backup inválido");
   return migrate(s);
 }
+// Tema guardado fora do estado para não alterar o formato do backup.
+const themeKey = key + ".theme";
+const themeChoice = () => {
+  try {
+    return localStorage.getItem(themeKey) || "auto";
+  } catch {
+    return "auto";
+  }
+};
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const choice = themeChoice(),
+    dark = choice === "dark" || (choice === "auto" && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", dark ? "#16201b" : "#347657");
+}
+function setTheme(value) {
+  try {
+    if (value === "auto") localStorage.removeItem(themeKey);
+    else localStorage.setItem(themeKey, value);
+  } catch {}
+  applyTheme();
+}
+const themeSelect = () =>
+  `<label>Tema<select id="theme">${[
+    ["auto", "Automático (sistema)"],
+    ["light", "Claro"],
+    ["dark", "Escuro"],
+  ]
+    .map(
+      ([v, t]) =>
+        `<option value="${v}" ${themeChoice() === v ? "selected" : ""}>${t}</option>`,
+    )
+    .join("")}</select></label>`;
+applyTheme();
+darkQuery.addEventListener("change", applyTheme);
+window.addEventListener("storage", (e) => {
+  if (e.key === themeKey) applyTheme();
+});
 function settingsPanel() {
   $("dialog").addEventListener("close", waterTick, { once: true });
   dialog(
     "Configurações",
     `<label>Seu nome<input id="user" maxlength="18" value="${escapeText(state.user || "")}"></label><label><input type="checkbox" id="mute" ${state.mute ? "checked" : ""}> Silenciar falas</label><label><input type="checkbox" id="sound" ${state.sound ? "checked" : ""}> Sons</label>
-<label><input type="checkbox" id="haptic" ${state.haptic ? "checked" : ""}> Vibração</label>${placeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
+<label><input type="checkbox" id="haptic" ${state.haptic ? "checked" : ""}> Vibração</label>${placeSelect()}${themeSelect()}<label>Nome do cervinho<input id="rename" maxlength="18" value="${escapeText(state.name)}"></label>
  ${waterSettings()}${weatherSettings()}<button class="green">Salvar ajustes</button><h2>Backup</h2>
  <p>Os dados ficam neste navegador. Exporte antes de trocar de dispositivo.</p>
  <button type="button" onclick="downloadBackup()">Exportar JSON</button>
@@ -571,6 +604,7 @@ function settingsPanel() {
       soundReady();
       applyWeather();
       state.name = $("#rename").value.trim();
+      setTheme($("#theme").value);
       save();
     },
   );

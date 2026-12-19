@@ -9,6 +9,16 @@
     <meta name="theme-color" content="#347657" />
     <title>morHabit • Meu jardim</title>
     <link rel="icon" href="./icons/deer.svg" />
+    <script>
+      try {
+        const t = localStorage.getItem("morHabit1.theme") || "auto";
+        document.documentElement.dataset.theme =
+          t === "dark" ||
+          (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)
+            ? "dark"
+            : "light";
+      } catch {}
+    </script>
     <link rel="stylesheet" href="./styles.css" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   </head>
@@ -60,6 +70,7 @@
     <script src="./js/quarto.js"></script>
     <script src="./js/agua.js"></script>
     <script src="./js/colecoes.js"></script>
+    <script src="./js/stats.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
